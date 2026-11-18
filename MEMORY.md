@@ -46,9 +46,9 @@ from `tools/store.js`, and `payHref` and `PAY_SITE` are gone from salt-command. 
 app's own payer links.
 
 ## Tooling
-wrangler 4.152.0 (workerd 1.20261019.1, 23 Oct 2026); `@napi-rs/canvas` 1.0.13; `compatibility_date` set to 2026-08-08.
+Versions: `package.json` (wrangler, `@napi-rs/canvas`); `compatibility_date` in `wrangler.jsonc`.
 
 ## Testing
-`test/verify.mjs`: 319 assertions (17 Nov 2026), no network; decodes about a thousand renders per run; section 7 runs the shipped `app.js` against a stub page (timers and idle callbacks driven by hand).
+`test/verify.mjs`: the assertion count is printed by `npm test`; no network; decodes about a thousand renders per run; section 7 runs the shipped `app.js` against a stub page (timers and idle callbacks driven by hand).
 `test/responsive.cjs`: optional browser sweep using Playwright and its installed browsers; mocks
 state and admin writes and checks the built `public/`.
