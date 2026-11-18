@@ -180,6 +180,8 @@ Things that bite:
   control bytes.
 - The suite decodes a large number of renders per run (current figure: `MEMORY.md`). Do not
   trim the size sweep.
+- `npm run deploy` in auto mode was refused by the classifier despite the standing yes (05 Nov 2026): commit locally and hand him the deploy and push as one `powershell` block; if the salt-ds checkout is off master, set `SALT_DS` to a `git archive origin/master` export in the scratchpad.
+- Exporting codes as images: salt-command `engine/qr.mjs` stops at version 10 (AmBank is v11, fails); load `src/vendor/qrcode.js` through `vm` (its CJS export is empty). Files go to `backups/qr-codes/` (gitignored).
 - The saved image uses `toDataURL`, not `toBlob`: iOS allows `navigator.share` only inside the
   gesture, and awaiting `toBlob` loses it silently. `cardOf()` is synchronous and cached,
   asserted.
