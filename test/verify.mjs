@@ -1447,7 +1447,7 @@ section("2. The bundle carries the codes and nothing else");
     /* And it actually paints. A mark that silently draws nothing is exactly what happened when
      * Path2D was missing from the scope: the layout still reserved its height, so the face came
      * out with a neat empty gap and no error anywhere. */
-    const c2 = plates.find((c) => c.bankMark) || plates[0];
+    const c2 = plates.find((c) => c.bankMark) || plates[0] || shipped.find((c) => c.bankMark) || shipped[0];
     const withMark = createCanvas(8, 8), without = createCanvas(8, 8);
     const o2 = { size: 700, pixelRatio: 1, brand: c2.brand, label: c2.name, seed: c2.key,
                  bank: c2.bank, holder: c2.holder };
@@ -1507,7 +1507,7 @@ section("2. The bundle carries the codes and nothing else");
  * artwork, because the coin's shadow is cast from its alpha and an opaque fill would put a hard
  * square behind a round object. */
 {
-  const c = plates[0];
+  const c = plates[0] || shipped[0];
   const cv = createCanvas(8, 8);
   const meta = QRArt.drawPlate(cv, { size: 700, pixelRatio: 1, brand: c.brand, label: c.name,
     seed: c.key, bank: c.bank, holder: c.holder });

@@ -9,7 +9,7 @@ self.QR_CODES = [
     "key": "wise",
     "name": "Wise",
     "brand": "#163300",
-    "payload": "",
+    "payload": "00020201021126420014A00000061500010106890350021020020490765204000053034585802MY5925Muhammad Afif Akmal Bin A6008SELANGOR6304D059",
     "acct": "2002 0490 76",
     "maintenance": false,
     "bank": "Wise",
@@ -20,7 +20,7 @@ self.QR_CODES = [
     "ring": "",
     "biller": "",
     "ref1": "",
-    "note": "DuitNow Transfer only. Not from HSBC, Alliance Bank or AEON Bank."
+    "note": "Not from HSBC, Alliance Bank or AEON Bank."
   },
   {
     "key": "maybank",
@@ -261,4 +261,4 @@ self.QR_CODES = [
     "note": ""
   }
 ];
-self.QR_BUILD = "34886f645797";
+self.QR_BUILD = "b8cb641dafd7";
