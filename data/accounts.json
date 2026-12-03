@@ -16,7 +16,9 @@
    "brand": "#163300",
    "bank": "Wise",
    "bankMark": "wise",
-   "note": "DuitNow Transfer only. Not from HSBC, Alliance Bank or AEON Bank."
+   "note": "Not from HSBC, Alliance Bank or AEON Bank.",
+   "mid": "890350",
+   "payload": "00020201021126420014A00000061500010106890350021020020490765204000053034585802MY5925Muhammad Afif Akmal Bin A6008SELANGOR6304D059"
   },
   {
    "key": "maybank",
