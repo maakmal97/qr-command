@@ -25,12 +25,16 @@ reads on the Transfer view, carried to Salt Counter by its paysync).
 ## Design tokens source (CLAUDE.md rule 7)
 Ambient since 17 Nov 2026 (salt-ds until then): `Code\ambient-ds\src\tokens.css` and `ambient.css`,
 pulled whole and locked by `tools/designsync.mjs` (Ambient's `consumer/designsync.mjs`). From a
-worktree `..\ambient-ds` does not exist: set `AMBIENT_DS`. Last pulled 17 Nov 2026: Ambient 0.7.15
-at 97ddc26. The public page uses Ambient's shell, split panes, codeframe and plate; the admin
-uses the app's own controls. Not carried yet: `ambient.js`, `icons.svg`. The mood clock: Dusk to Lagoon 05:00 to 06:00,
-Lagoon to Flare 16:00 to 17:00, Flare to Dusk 19:00 to 20:00, phone time; only Ambient's seven
-registered colours glide, the inks turn at the blend's start. `.sky` is the `.amb-mesh` recipe at
-opacity .6. theme-color and the manifest are Slate's dark base #2c2d39.
+worktree `..\ambient-ds` does not exist: set `AMBIENT_DS`. Last pulled 05 Dec 2026: Ambient 0.7.52
+at b039408. The public page uses Ambient's shell, split panes, codeframe and plate; the admin
+uses the app's own controls. Carried: `ambient.css` and `hour.js`; not yet `ambient.js`, `icons.svg`.
+The mood clock is Ambient's `hour.js` (since 0.7.52, replacing this app's `mood.js`): `<html>` carries
+`data-mood="lagoon" data-amb-hour`, and hour.js sets `data-amb-now` and `data-amb-turn` there, driving
+the blend generated in the tokens: Dusk to Lagoon 05:00 to 06:00, Lagoon to Flare 16:00 to 17:00, Flare
+to Dusk 19:00 to 20:00, phone time, stepped each minute. At rest every colour is the mood's own except
+capsule glass (Ambient holds its alpha through a turn), which this app never draws; the suite asserts both. `.sky` is the `.amb-mesh` recipe at
+opacity .6. The written theme-color and the manifest are Slate's dark base #2c2d39; on the public
+page hour.js sets theme-color to the hour's base.
 
 ## Access
 `/admin` sits in the shared "Salt / QR" Access application (also covers salt-command), aud

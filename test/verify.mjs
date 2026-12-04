@@ -2463,42 +2463,123 @@ async function runApp(opts) {
   ok("the eyebrow and the plate's labels weigh 600", weight(".atitle") === 600 && weight(".plabel") === 600, weight(".atitle") + " and " + weight(".plabel"));
 }
 
-/* AMBIENT, DARK ONLY, THE MOOD BY THE HOUR (his word, 17 Nov 2026). The schedule is the shipped
- * function, run; the blend is the browser's transition of every colour Ambient registers. */
+/* AMBIENT, DARK ONLY, THE MOOD BY THE HOUR (his word, 17 Nov 2026). Since Ambient 0.7.52 (05 Dec
+ * 2026) the hour is Ambient's own hour.js, carried whole: the page opts in with data-amb-hour on
+ * <html> beside data-mood, and hour.js sets data-amb-now and data-amb-turn there, which drive the
+ * blend generated and measured in Ambient's tokens. The schedule is the shipped file, run against
+ * a stub page at a clock of the test's choosing; the colours at rest are read off the shipped sheet. */
 {
-  const appJsM = read(path.join(PUB, "mood.js"));
+  const hourJs = read(path.join(PUB, "hour.js"));
   const cssM = read(path.join(PUB, "app.css")).replace(/\/\*[\s\S]*?\*\//g, "");
-  const src = (/var MOOD_TURNS[\s\S]*?\n  function moodAt\(ms\) \{[\s\S]*?\n  \}/.exec(appJsM) || [""])[0];
-  const moodAt = src ? new Function(src + "\nreturn moodAt;")() : null;
-  const H = 3600000, at = (h, m) => moodAt((h * 60 + (m || 0)) * 60000);
+  const appJsH = read(path.join(PUB, "app.js"));
+  const lockH = JSON.parse(read(path.join(REPO, "tools", "ambient.lock.json")));
+  const lfH = (s) => s.replace(/\r\n/g, "\n");
+  ok("hour.js is Ambient's, byte for byte as the lock records, and ships as pulled",
+    !!(lockH.files && lockH.files["hour.js"]) &&
+    crypto.createHash("sha256").update(lfH(read(path.join(REPO, "src", "app", "hour.js")))).digest("hex") === lockH.files["hour.js"] &&
+    lfH(hourJs) === lfH(read(path.join(REPO, "src", "app", "hour.js"))));
+  /* The shipped hour.js, run on a stub <html> at hh:mm local. Returns what it leaves on the page. */
+  const runAt = (h, m, opt = {}) => {
+    const attrs = { "data-theme": "dark", "data-mood": opt.mood || "lagoon" };
+    if (opt.hour !== false) attrs["data-amb-hour"] = "";
+    const el = {
+      setAttribute: (k, v) => { attrs[k] = String(v); }, removeAttribute: (k) => { delete attrs[k]; },
+    };
+    const meta = { content: "#2c2d39", setAttribute: (k, v) => { meta[k] = v; } };
+    const has = () => "data-amb-hour" in attrs;
+    const doc = {
+      documentElement: el, readyState: "complete", visibilityState: "visible",
+      querySelector: (q) => q === 'meta[name="theme-color"]' ? meta
+        : q === '[data-amb-hour]:not([data-mood="slate"])' ? (has() && attrs["data-mood"] !== "slate" ? el : null)
+        : q === "[data-amb-hour]" ? (has() ? el : null) : null,
+      getElementsByTagName: () => ({ length: 400 }), addEventListener: () => {},
+    };
+    const waits = [];
+    const RealDate = Date, now = new RealDate(2026, 11, 5, h, m || 0, 0, 0).getTime();
+    const FakeDate = function () { return new RealDate(now); };
+    const win = {
+      matchMedia: () => ({ matches: !!opt.reduced }), addEventListener: () => {},
+      CSS: { supports: () => opt.mix !== false },
+    };
+    const css = win.CSS;
+    const gcs = () => ({ getPropertyValue: (p) => p === "--amb-base" ? " color(srgb 0.1 0.2 0.3)" : "" });
+    new Function("self", "document", "CSS", "getComputedStyle", "setTimeout", "clearTimeout", "requestAnimationFrame", "Date", hourJs)(
+      win, doc, css, gcs, (f, ms) => { waits.push(ms); return waits.length; }, () => {}, () => 0, FakeDate);
+    return { now: attrs["data-amb-now"], turn: attrs["data-amb-turn"], theme: meta.content, wait: waits[waits.length - 1], api: typeof win.ambientHour };
+  };
   ok("the mood stands steady by day, at golden hour and by night",
-    !!moodAt && at(10).to === "lagoon" && at(10).into === -1 && at(18).to === "flare" && at(18).into === -1 &&
-    at(2).to === "dusk" && at(2).into === -1 && at(23).to === "dusk" && at(23).into === -1);
-  ok("each turn blends over one hour, from the mood before it, and the clock wraps at midnight",
-    !!moodAt && at(5, 30).from === "dusk" && at(5, 30).to === "lagoon" && at(5, 30).into === 30 * 60000 &&
-    at(16).into === 0 && at(16).from === "lagoon" && at(19, 59).from === "flare" && at(19, 59).into === 59 * 60000 &&
-    at(6).into === -1 && at(2).wait === 3 * H && at(23).wait === 6 * H && at(15, 59).wait === 60000);
+    runAt(10).now === "lagoon" && runAt(10).turn === undefined && runAt(18).now === "flare" && runAt(18).turn === undefined &&
+    runAt(2).now === "dusk" && runAt(23).now === "dusk" && runAt(6).now === "lagoon" && runAt(20).now === "dusk",
+    [10, 18, 2, 23, 6, 20].map((x) => x + ":00 " + runAt(x).now).join(", "));
+  ok("each turn blends over one hour, from the mood before it, stepped by the minute",
+    runAt(5, 30).now === "dusk lagoon" && runAt(5, 30).turn === "30" && runAt(16).now === "lagoon flare" && runAt(16).turn === "0" &&
+    runAt(19, 59).now === "flare dusk" && runAt(19, 59).turn === "59" && runAt(5, 30).wait === 60000 && runAt(2).wait <= 5 * 60000,
+    runAt(5, 30).now + " " + runAt(5, 30).turn + "; " + runAt(19, 59).now + " " + runAt(19, 59).turn);
+  ok("under reduced motion the mood turns at the blend's middle, with no minute steps",
+    runAt(5, 10, { reduced: true }).now === "dusk" && runAt(5, 40, { reduced: true }).now === "lagoon" &&
+    runAt(5, 40, { reduced: true }).turn === undefined);
   const steady = [];
-  for (let m = 0; m < 24 * 60; m += 15) { const r = at(0, m); if (r.into === -1 && steady[steady.length - 1] !== r.to) steady.push(r.to); }
+  for (let m = 0; m < 24 * 60; m += 15) { const r = runAt(0, m); if (r.turn === undefined && steady[steady.length - 1] !== r.now) steady.push(r.now); }
   ok("the day runs lagoon, flare, dusk and back, with no mood skipped", steady.join(" ") === "dusk lagoon flare dusk", steady.join(" "));
-  const registered = [...cssM.matchAll(/@property (--amb-[a-z0-9-]+)/g)].map((m) => m[1]);
-  const rootRule = (/(?:^|\})\s*:root\{([^}]*)\}/.exec(cssM) || [])[1] || "";
-  /* A CSS transition of these inherited colours restyles the whole page on every frame for the
-   * hour, steps() or not (measured 17 Nov 2026: a tap 6 to 10 times as slow). The blend is
-   * mood.js's own mix, set at most once a minute, of every colour Ambient registers. */
-  const blended = (/var BLENDED = \[([^\]]*)\]/.exec(appJsM) || [])[1] || "";
-  ok("the hour's blend mixes every colour Ambient registers, stepped by the minute, never transitioned",
-    registered.length >= 7 && registered.every((p) => blended.includes('"' + p + '"')) &&
-    !/transition:[^;}]*--amb-/.test(cssM) && !/--mood-run|--mood-lag/.test(cssM + appJsM) &&
-    /color-mix\(in srgb, /.test(appJsM) && /Math\.min\(wait, 60000/.test(appJsM), registered.join(", "));
+  ok("theme-color follows the hour's base, and the page can ask the clock again (self.ambientHour)",
+    runAt(10).theme === "rgb(26, 51, 77)" && runAt(10).api === "function");
+  ok("slate never turns, nor a page that has not opted in, nor a browser with no color-mix()",
+    runAt(10, 0, { mood: "slate" }).now === undefined && runAt(10, 0, { hour: false }).now === undefined &&
+    runAt(10, 0, { mix: false }).now === undefined);
   const idx = read(path.join(PUB, "index.html")), adm = read(path.join(PUB, "admin", "index.html"));
-  ok("the mood is set in <head>, before the first frame, and theme-color follows the base",
-    /<link rel="stylesheet" href="\.\/app\.css\?v=[^"]+">\n[^\n]*\n<script src="\.\/mood\.js\?v=[^"]+"><\/script>\n<\/head>/.test(idx) &&
-    /meta\[name="theme-color"\]/.test(appJsM) && /self\.setMood = setMood;/.test(appJsM) &&
-    !/function setMood/.test(read(path.join(PUB, "app.js"))) && /if \(self\.setMood\) self\.setMood\(\);/.test(read(path.join(PUB, "app.js"))));
-  ok("both pages are held dark, and the edit surface stands in Slate",
-    /<html lang="en-GB" data-theme="dark">/.test(idx) && /<html lang="en-GB" data-theme="dark" data-mood="slate">/.test(adm) &&
+  ok("the page opts in: data-amb-hour beside its data-mood on <html>, hour.js in <head> before the first frame",
+    /<html lang="en-GB" data-theme="dark" data-mood="lagoon" data-amb-hour>/.test(idx) &&
+    /<link rel="stylesheet" href="\.\/app\.css\?v=[^"]+">\n[^\n]*\n<script src="\.\/hour\.js\?v=[^"]+"><\/script>\n<\/head>/.test(idx) &&
+    /if \(self\.ambientHour\) self\.ambientHour\(\);/.test(appJsH) && !/setMood/.test(appJsH) &&
+    !fs.existsSync(path.join(PUB, "mood.js")) && !fs.existsSync(path.join(REPO, "src", "app", "mood.js")) &&
+    /hour\.js\?v=/.test(read(path.join(PUB, "sw.js"))) && !/mood\.js/.test(read(path.join(PUB, "sw.js")) + idx));
+  ok("both pages are held dark, and the edit surface stands in Slate, never opted into the hour",
+    /<html lang="en-GB" data-theme="dark" data-mood="slate">/.test(adm) && !/data-amb-hour|hour\.js|mood\.js/.test(adm) &&
     /name="color-scheme" content="dark"/.test(idx) && /name="color-scheme" content="dark"/.test(adm));
+  /* AT REST THE HOUR IS EACH MOOD'S OWN COLOURS. Every value the hour's rest sets is its blend at
+   * 100 per cent, which is the blend's last colour; that must be the mood's own value, light and dark.
+   * One kind is Ambient's exception, measured 05 Dec 2026 on 0.7.52: the capsule's glass keeps one
+   * alpha through a turn, so at rest it may be more opaque than the mood's own (Lagoon light .83 for
+   * .81, Flare dark .85 for .83), never less, and of the mood's own colour. This app never draws that
+   * glass (no tab bar, save bar or record foot; its own sheet reads the solid capsule), so what it
+   * shows at rest is the mood's own, as it was under mood.js. */
+  const registered = [...cssM.matchAll(/@property (--amb-[a-z0-9-]+)/g)].map((m) => m[1]);
+  const block = (sel) => { const i = cssM.indexOf(sel); if (i < 0) return ""; const a = cssM.indexOf("{", i), b = cssM.indexOf("}", a); return cssM.slice(a + 1, b); };
+  const decls = (body) => Object.fromEntries([...body.matchAll(/(--amb-[ld]-[a-z0-9-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+  const atRest = (v) => { let p; do { p = v; v = v.replace(/color-mix\(in [a-z]+, #[0-9a-f]{3,8}, (#[0-9a-f]{3,8}) var\(--amb-turn(?:-a|-b|-half)?, 0%\)\)/gi, "$1"); } while (v !== p); return v; };
+  const rgba = (v) => {
+    v = v.trim().toLowerCase(); let m;
+    if ((m = /^#([0-9a-f]{6})$/.exec(v))) return [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)).concat(1).join(",");
+    if ((m = /^rgba?\(([^)]*)\)$/.exec(v))) { const q = m[1].split(",").map(Number); return q.slice(0, 3).concat(q.length > 3 ? q[3] : 1).join(","); }
+    if ((m = /^color-mix\(in srgb, (#[0-9a-f]{6}) ([\d.]+)%, transparent\)$/.exec(v))) return rgba(m[1]).split(",").slice(0, 3).concat(+m[2] / 100).join(",");
+    return v;
+  };
+  const off = [], capsule = [];
+  let seen = 0;
+  for (const mood of ["lagoon", "flare", "dusk"]) {
+    const rest = decls(block(':root[data-amb-now="' + mood + '"][data-amb-hour]:not([data-mood="slate"])'));
+    const own = decls((new RegExp("(?:^|\\})\\s*(?::root,\\s*)?\\[data-mood=\"" + mood + "\"\\]\\s*\\{([^}]*)\\}").exec(cssM) || [])[1] || "");
+    const keys = Object.keys(rest);
+    if (keys.length < 40 || !registered.every((p) => ("--amb-d-" + p.slice(6)) in rest)) off.push(mood + ": rest block missing or short (" + keys.length + ")");
+    for (const k of keys) {
+      seen++;
+      const h = rgba(atRest(rest[k])), o = k in own ? rgba(own[k]) : null;
+      if (h === o) continue;
+      const hp = h.split(","), op = (o || "").split(",");
+      if (/-glass-capsule$/.test(k) && o && hp.slice(0, 3).join() === op.slice(0, 3).join() && +hp[3] >= +op[3] && +hp[3] - +op[3] <= 0.05) { capsule.push(mood + " " + k); continue; }
+      off.push(mood + " " + k + ": " + atRest(rest[k]) + " vs " + own[k]);
+    }
+  }
+  ok("at rest the hour's colours are each mood's own, light and dark, every registered colour among them",
+    off.length === 0 && seen >= 120 && registered.length >= 7, off.join("; ") || seen + " values");
+  const appOwnCss = read(path.join(PUB, "app.css")).split("/* ==== END DESIGN tokens ==== */")[1] || "";
+  ok("the capsule's glass, Ambient's one exception at rest, is drawn nowhere on these pages",
+    appOwnCss.length > 1000 && !/--amb-glass-capsule/.test(appOwnCss + appJsH) &&
+    !/amb-tabbar|amb-savebar|amb-foot\b|amb-screen--wash|amb-hero--doc|amb-paper/.test(idx + adm + appJsH + read(path.join(PUB, "admin.js"))),
+    capsule.join(", ") || "none differ");
+  ok("the hour is never a CSS transition of the colours, and stands only where the page opts in",
+    !/transition:[^;}]*--amb-/.test(cssM) && /@media screen\s*\{\s*:root\[data-amb-turn="0"\]/.test(cssM) &&
+    !/--mood-run|--mood-lag/.test(cssM));
 }
 
 /* --------------------------------------------------------------------- verdict */

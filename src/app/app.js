@@ -437,7 +437,7 @@
     go();
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) { stop(); return; }
-      if (self.setMood) self.setMood();   // mood.js: a pocket can outlast a turn
+      if (self.ambientHour) self.ambientHour();   // hour.js: a pocket can outlast a turn
       read();
       followBuild();
       go();

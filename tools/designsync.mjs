@@ -4,7 +4,8 @@
  * COPY THIS FILE to the app's tools/designsync.mjs and set the two paths under "This app".
  * Nothing in the app may load off another origin, so the app carries the design system:
  *   - src/tokens.css, whole, between two markers in the app's stylesheet
- *   - any of ambient.css, ambient.js and icons.svg, as files beside it
+ *   - any of ambient.css, ambient.js, icons.svg and hour.js, as files beside it (hour.js, where the
+ *     app's mood follows the hour, is loaded with <script src> in the head, before the body: rule 14)
  * A pull also writes tools/ambient.lock.json: the design system's commit and a hash of each
  * thing carried. The app's build imports matches() and refuses to ship on drift.
  *
@@ -29,7 +30,10 @@ const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 /* the stylesheet that carries the tokens between the markers */
 const APP_CSS = resolve(REPO, "src", "app", "app.css");
 /* the system's files this app carries whole, and where; leave out what the app does not use */
-const CARRIED = { "ambient.css": resolve(REPO, "src", "app", "ambient.css") };
+const CARRIED = {
+  "ambient.css": resolve(REPO, "src", "app", "ambient.css"),
+  "hour.js": resolve(REPO, "src", "app", "hour.js"),
+};
 /* ---- end ---- */
 
 const LOCK = resolve(REPO, "tools", "ambient.lock.json");

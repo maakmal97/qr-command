@@ -38,8 +38,8 @@ Numbers are fixed: `test/verify.mjs` cites rule 4; `docs/DETAIL.md` cites rule 7
    lock. **The pull refuses anything but a clean `main` level with its origin.** Only the tokens
    are carried; the rest of `app.css` is this app's own, reads `--amb-*` (never `--amb-l-*`,
    `--amb-d-*` or the mode switches) and names no colour. No face ships: the type is the device's.
-   Dark only (`data-theme="dark"` on `<html>`); the mood follows the hour (`setMood` in `app.js`,
-   his word of 17 Nov 2026); the admin is Slate. **A design change he gives is made in ambient-ds
+   Dark only (`data-theme="dark"` on `<html>`); the mood follows the hour (Ambient's `hour.js`, carried, opted in by
+   `data-amb-hour` on `<html>`; his word of 17 Nov 2026); the admin is Slate. **A design change he gives is made in ambient-ds
    first and reaches this app in the same piece of work, unasked** (his word of 18 Oct 2026, then
    of salt-ds): ambient-ds's `npm run propagate` runs the pull and build here; never type the
    change into `app.css`.

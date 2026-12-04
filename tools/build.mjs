@@ -471,7 +471,7 @@ const sources = [
   ["ambient.css", path.join(APP, "ambient.css")],
   ["app.css", path.join(APP, "app.css")],
   ["app.js", path.join(APP, "app.js")],
-  ["mood.js", path.join(APP, "mood.js")],
+  ["hour.js", path.join(APP, "hour.js")],
   ["qr-art.js", path.join(APP, "qr-art.js")],
   ["qrcode.js", path.join(REPO, "src", "vendor", "qrcode.js")],
   ["sw.js", path.join(APP, "sw.js")],
@@ -506,7 +506,7 @@ for (const [, src] of sources) h.update(lf(read(src)));
 h.update(lf(dataBody));
 const BUILD = h.digest("hex").slice(0, 12);
 
-const stamped = ["ambient.css", "app.css", "mood.js", "app.js", "qr-art.js", "qrcode.js", "marks.js", "data.js", "admin.js"];
+const stamped = ["ambient.css", "app.css", "hour.js", "app.js", "qr-art.js", "qrcode.js", "marks.js", "data.js", "admin.js"];
 // The shell is the public app only. admin.js is stamped but never precached: the service worker
 // stays out of /admin/ and /api/ altogether, so an Access sign-in page can never be cached as it.
 const SHELL = ["./"].concat(stamped.filter((f) => f !== "admin.js").map((f) => "./" + f + "?v=" + BUILD));

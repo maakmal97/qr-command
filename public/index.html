@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-GB" data-theme="dark">
+<html lang="en-GB" data-theme="dark" data-mood="lagoon" data-amb-hour>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -14,10 +14,10 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./favicon-tab.png" sizes="64x64">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<link rel="stylesheet" href="./ambient.css?v=b8cb641dafd7">
-<link rel="stylesheet" href="./app.css?v=b8cb641dafd7">
-<!-- The mood of the hour, set before the first frame (mood.js). -->
-<script src="./mood.js?v=b8cb641dafd7"></script>
+<link rel="stylesheet" href="./ambient.css?v=78d45a8e8e01">
+<link rel="stylesheet" href="./app.css?v=78d45a8e8e01">
+<!-- The mood of the hour, set before the first frame (Ambient's hour.js; data-amb-hour on <html>). -->
+<script src="./hour.js?v=78d45a8e8e01"></script>
 </head>
 <body class="view-list">
 
@@ -109,12 +109,12 @@
   <p class="noscript">This page draws its codes on the device, so it needs JavaScript.</p>
 </noscript>
 
-<script src="./qrcode.js?v=b8cb641dafd7"></script>
+<script src="./qrcode.js?v=78d45a8e8e01"></script>
 <!-- The traced marks, registering themselves on self.MARKS. Path data, so no image is fetched
      and the Content-Security-Policy stays `default-src 'none'` with no img-src at all. -->
-<script src="./marks.js?v=b8cb641dafd7"></script>
-<script src="./qr-art.js?v=b8cb641dafd7"></script>
-<script src="./data.js?v=b8cb641dafd7"></script>
-<script src="./app.js?v=b8cb641dafd7"></script>
+<script src="./marks.js?v=78d45a8e8e01"></script>
+<script src="./qr-art.js?v=78d45a8e8e01"></script>
+<script src="./data.js?v=78d45a8e8e01"></script>
+<script src="./app.js?v=78d45a8e8e01"></script>
 </body>
 </html>
