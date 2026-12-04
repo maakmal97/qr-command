@@ -2622,14 +2622,16 @@ async function runApp(opts) {
   for (const m of idxSrc.matchAll(/<(?:a|button)\b(?![^>]*\bclass=)[^>]*>/g)) focusOff.push("unclassed in index.html: " + m[0]);
   const jsLines = appSrcJs.split("\n");
   jsLines.forEach((line, i) => {
+    if (/(?:innerHTML|outerHTML|insertAdjacentHTML)/.test(line) && /<(?:button|a)[\s>]/i.test(line)) focusOff.push("markup inserts a link or button in app.js line " + (i + 1));
     const m = /(\w+)\s*=\s*document\.createElement\(([^)]*)\)/.exec(line);
-    if (!m || !/"(?:a|button)"/.test(m[2])) return;
+    if (!m || !/(['"`])(?:a|button)\1/.test(m[2])) return;
     const near = jsLines.slice(i, i + 12).join("\n");
-    const cls = new RegExp("\\b" + m[1] + "\\.className = (?:\"([^\" ]+)|classOf\\()").exec(near);
-    if (cls) focusKinds.add(cls[1] || "tile");
+    const cls = new RegExp("\\b" + m[1] + "\\.className\\s*=\\s*(?:(['\"`])([^'\"` ]+)\\1|classOf\\()").exec(near);
+    if (cls) focusKinds.add(cls[2] || "tile");
     else if (!new RegExp("removeChild\\(" + m[1] + "\\)").test(near)) focusOff.push("unclassed in app.js line " + (i + 1));
   });
-  for (const k of focusKinds) if (!ownRules.some(([s]) => s.split(",").some((x) => new RegExp("\\." + k + ":focus-visible$").test(x.trim())) )) focusOff.push(k + " has no :focus-visible of its own");
+  /* the kind's own rule must set the ring itself: a rule with only an offset or an underline leaves Ambient's accent ring */
+  for (const k of focusKinds) if (!ownRules.some(([s, body]) => s.split(",").some((x) => new RegExp("\\." + k + ":focus-visible$").test(x.trim())) && /\boutline(?:-color)?\s*:/.test(body))) focusOff.push(k + " has no :focus-visible ring of its own");
   const ambRules = [...read(path.join(PUB, "ambient.css")).replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)]
     .filter((m) => /var\(\s*--amb-accent\s*[,)]/.test(m[2])).map((m) => m[1].replace(/\s+/g, " ").trim());
   const ambClasses = new Set([...[...idxSrc.matchAll(/\bclass="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)),
