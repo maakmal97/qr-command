@@ -32,8 +32,9 @@
 /* a part of the page given its own mood or theme takes that mood's ink with it */
 :where(.amb) [data-mood], :where(.amb) [data-theme] { color: var(--amb-ink); }
 .amb :focus-visible { outline: 2px solid var(--amb-accent); outline-offset: 2px; }
-/* over the mesh the ring is the ink, the one colour measured against every stop */
-.amb-mesh :focus-visible, .amb-appbar :focus-visible { outline-color: var(--amb-ink); }
+/* over the mesh the ring is the ink, the one colour measured against every stop: a hero's, a cover's and a section break's
+   mesh, and a slide's head on its flood (0.7.53) */
+.amb-mesh :focus-visible, .amb-appbar :focus-visible, .amb-slide--break > .amb-slide__face :focus-visible, .amb-slide__head :focus-visible { outline-color: var(--amb-ink); }
 .amb-vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .amb-num { font-variant-numeric: tabular-nums; }
 .amb-pos { color: var(--amb-pos); }
@@ -123,7 +124,8 @@
     --amb-raised calc(var(--amb-dur) * 2) var(--amb-ease), --amb-well calc(var(--amb-dur) * 2) var(--amb-ease),
     --amb-mesh-1 calc(var(--amb-dur) * 2) var(--amb-ease), --amb-mesh-2 calc(var(--amb-dur) * 2) var(--amb-ease),
     --amb-mesh-3 calc(var(--amb-dur) * 2) var(--amb-ease), --amb-wash-1 calc(var(--amb-dur) * 2) var(--amb-ease),
-    --amb-wash-2 calc(var(--amb-dur) * 2) var(--amb-ease), --amb-wash-3 calc(var(--amb-dur) * 2) var(--amb-ease);
+    --amb-wash-2 calc(var(--amb-dur) * 2) var(--amb-ease), --amb-wash-3 calc(var(--amb-dur) * 2) var(--amb-ease),
+    --amb-accent calc(var(--amb-dur) * 2) var(--amb-ease);
 }
 
 /* ---- App bar: glass circles floating over whatever scrolls under them ---- */
@@ -176,7 +178,7 @@
 }
 .amb-pill:active, .amb-circle:active { transform: scale(.95); }
 .amb-pill:disabled, .amb-circle:disabled, .amb-pill[aria-disabled="true"] { opacity: .45; cursor: not-allowed; transform: none; }
-/* the one solid object on the mesh: white on a dark page, the deep ink on a light one */
+/* a filled pill is the accent (0.7.19); on the mesh it takes the ink's rim (0.7.53, below) */
 .amb-pill {
   display: inline-flex;
   align-items: center;
@@ -198,6 +200,9 @@
 /* 0.7.18: the action that commits and cannot be taken back (Cancel order, Discard), the state's own red under the accent's ink */
 .amb-pill--danger { background: var(--amb-neg); color: var(--amb-on-accent); }
 .amb-pill--quiet { border-color: var(--amb-line-field); background: none; color: var(--amb-ink); }
+/* 0.7.53: a filled pill standing on the mesh (a hero's cluster, a cover, a section break, a slide's head on its flood) is
+   the accent or the state's red, which the mesh does not hold at 3:1, so its rim is the ink, measured on every stop and blend */
+:is(.amb-mesh, .amb-slide--break > .amb-slide__face, .amb-slide__head) .amb-pill:not(.amb-pill--quiet, .amb-pill--bar, [aria-pressed]) { border-color: var(--amb-ink); }
 .amb-pill--sm { min-height: var(--amb-tap); padding: 0 var(--amb-space-4); font-size: var(--amb-text-subhead); font-weight: 600; }
 .amb-pill--block { display: flex; width: 100%; }
 .amb-circle {
@@ -2753,6 +2758,8 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
   .amb-shell--work .amb-head > .amb-status[data-amb-fit~="out"] { position: static; flex-wrap: wrap; max-width: none; }
   .amb-shell--work .amb-hero--compact > .amb-hero__title[data-amb-fit] { display: block; max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: var(--amb-tap); }
   .amb-shell--work .amb-hero--compact { position: relative; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 0 var(--amb-space-4); margin: 0 var(--amb-bar-r) var(--amb-space-4) var(--amb-bar-l); padding: calc(var(--amb-safe-top) + var(--amb-space-2)) 0 var(--amb-space-2); border-bottom: 1px solid var(--amb-line); background-image: none; text-align: start; }
+  /* 0.7.53: the flat bar draws no mesh, so a filled pill in it keeps its own edge, not the ink's rim */
+  .amb-shell--work .amb-hero--compact .amb-pill:not(.amb-pill--quiet, .amb-pill--bar, [aria-pressed]) { border-color: transparent; }
   /* the bar's sides are the content's own: a stack's inset, or over panes the edge their cards stand on (below) */
   .amb-shell--work .amb-hero--compact { --amb-bar-l: var(--amb-space-4); --amb-bar-r: var(--amb-space-4); }
   .amb-shell--work .amb-hero--compact::before { content: ""; position: absolute; top: 0; left: calc(-1 * (var(--amb-inset-l) + var(--amb-bar-l))); right: calc(-1 * (var(--amb-inset-r) + var(--amb-bar-r))); height: var(--amb-space-1); background-image: linear-gradient(to right, var(--amb-mesh-1), var(--amb-mesh-3), var(--amb-mesh-2)); }

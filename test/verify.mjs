@@ -2580,6 +2580,76 @@ async function runApp(opts) {
   ok("the hour is never a CSS transition of the colours, and stands only where the page opts in",
     !/transition:[^;}]*--amb-/.test(cssM) && /@media screen\s*\{\s*:root\[data-amb-turn="0"\]/.test(cssM) &&
     !/--mood-run|--mood-lag/.test(cssM));
+
+  /* AN ACCENT PER MOOD (Ambient 0.7.53, 05 Dec 2026). Each mood writes its own accent, light and
+   * dark, and each turn of the hour mixes it by the minute; on-accent stays one a mode. */
+  const ownOf = (mood) => decls((new RegExp("(?:^|\\})\\s*(?::root,\\s*)?\\[data-mood=\"" + mood + "\"\\]\\s*\\{([^}]*)\\}").exec(cssM) || [])[1] || "");
+  const TURNS_H = ["dusk lagoon", "lagoon flare", "flare dusk"];
+  const accentOff = [];
+  for (const mood of ["lagoon", "flare", "dusk", "slate"]) for (const k of ["--amb-l-accent", "--amb-d-accent"]) if (!/^#[0-9a-f]{6}$/i.test(ownOf(mood)[k] || "")) accentOff.push(mood + " " + k);
+  for (const t of TURNS_H) {
+    const d = decls(block(':root[data-amb-now="' + t + '"][data-amb-hour]:not([data-mood="slate"])'));
+    for (const k of ["--amb-l-accent", "--amb-d-accent"]) if (!/var\(--amb-turn/.test(d[k] || "")) accentOff.push(t + " " + k);
+  }
+  for (const mood of ["lagoon", "flare", "dusk"]) {
+    const rest = decls(block(':root[data-amb-now="' + mood + '"][data-amb-hour]:not([data-mood="slate"])'));
+    for (const k of ["--amb-l-accent", "--amb-d-accent"]) if (!(k in rest) || rgba(atRest(rest[k])) !== rgba(ownOf(mood)[k] || "")) accentOff.push("rest " + mood + " " + k);
+  }
+  ok("each mood writes its accent, light and dark; each turn of the hour mixes it; at rest it is the mood's own",
+    accentOff.length === 0, accentOff.join(", "));
+
+  /* EVERY ACCENT THIS APP DRAWS, COUNTED, EACH ON A GROUND AMBIENT MEASURES IT ON (scripts/build-tokens.mjs).
+   * A new one fails here until it is named with its ground. Nothing in the accent stands on the sky:
+   * Ambient measures the accent on the grounds, never the mesh. */
+  const ownRules = [...appOwnCss.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim(), m[2]]);
+  const ACCENT_GROUNDS = {
+    "button.prow:hover .pvalue|color": "surface (the plate): accent as text on a surface",
+    "button.prow:focus-visible|outline": "surface (the plate, inside its padding): a mark on a surface",
+    ".handle:focus-visible|outline": "surface (an admin row; the ring is inset): a mark on a surface",
+    ".pill.save|background": "a fill: on-accent on the accent; the pill stands on the base (Paid, below the sky at every width) or the solid capsule (the admin's save bar)",
+    ".pill.save:hover:not(:disabled)|background": "the same fill under a pointer",
+  };
+  const accentUses = [];
+  for (const [sel, body] of ownRules) for (const m of body.matchAll(/([a-z-]+)\s*:[^;]*var\(--amb-accent\)/g)) accentUses.push(sel.replace(/\s+/g, " ") + "|" + m[1]);
+  ok("every accent this app draws is counted (" + Object.keys(ACCENT_GROUNDS).length + "), each on a ground Ambient measures",
+    accentUses.length === Object.keys(ACCENT_GROUNDS).length && accentUses.every((u) => u in ACCENT_GROUNDS),
+    accentUses.filter((u) => !(u in ACCENT_GROUNDS)).join(", ") || accentUses.length + " uses");
+
+  /* A FOCUS RING THAT CAN FALL ON THE SKY IS THE FIRST INK, as Ambient's .amb-mesh :focus-visible is:
+   * the header's links and the rails, every pill, a tile (the list's first rows stand on the sky), the
+   * coin (it stands on the sky at every width), and the flash round the coin. */
+  const ruleOf = (sel) => (ownRules.find(([s]) => s.replace(/\s+/g, " ") === sel) || [])[1] || "";
+  const SKY_RINGS = [".signin:focus-visible,.back:focus-visible,.railbtn:focus-visible,.pill:focus-visible", ".tile:focus-visible", ".coinbtn:focus-visible"];
+  ok("a focus ring that can fall on the sky is the first ink, and so is the flash round the coin",
+    SKY_RINGS.every((s) => /outline:2px solid var\(--amb-ink\)/.test(ruleOf(s))) && /border:1px solid var\(--amb-ink\)/.test(ruleOf(".flash")),
+    SKY_RINGS.filter((s) => !/var\(--amb-ink\)/.test(ruleOf(s))).join(", "));
+
+  /* THE ACCENT PILL AT REST, IN THE DARK THESE PAGES ARE HELD TO (the suite's own contrast helper):
+   * on-accent on the pill 4.5:1 or more, and the pill 3:1 or more from the ground it stands on. */
+  const onAccentDark = ((/--amb-on-accent:\s*var\(--amb-on-light,\s*#[0-9a-f]{6}\)\s*var\(--amb-on-dark,\s*(#[0-9a-f]{6})\)/i.exec(cssM)) || [])[1];
+  const pillOff = [];
+  for (const mood of ["lagoon", "flare", "dusk"]) {
+    const rest = decls(block(':root[data-amb-now="' + mood + '"][data-amb-hour]:not([data-mood="slate"])'));
+    const hex = (k) => atRest(rest[k] || "");
+    const acc = hex("--amb-d-accent");
+    if (!onAccentDark || !/^#[0-9a-f]{6}$/i.test(acc)) { pillOff.push(mood + ": no accent"); continue; }
+    const c = (a, b) => QRArt.contrast(QRArt.hex2rgb(a), QRArt.hex2rgb(b));
+    if (c(onAccentDark, acc) < 4.5) pillOff.push(mood + " on-accent " + c(onAccentDark, acc).toFixed(2));
+    for (const g of ["--amb-d-base", "--amb-d-surface"]) if (!/^#[0-9a-f]{6}$/i.test(hex(g)) || c(acc, hex(g)) < 3) pillOff.push(mood + " pill on " + g + " " + c(acc, hex(g)).toFixed(2));
+  }
+  ok("at rest in Lagoon, Flare and Dusk the Paid pill's words read 4.5:1 and the pill stands 3:1 from its ground",
+    pillOff.length === 0, pillOff.join(", ") || "on-accent " + onAccentDark);
+
+  /* THE ADMIN'S SLATE ACCENT: dark #7fb7ff, unchanged by 0.7.53, and it never turns. The admin is
+   * held dark, so Slate's light accent never shows there. */
+  const slate = ownOf("slate");
+  const hourSels = [...cssM.matchAll(/:root\[data-amb-now="[a-z ]+"\][^{,]*\[data-amb-hour\][^{,]*/g)].map((m) => m[0]);
+  const cS = (a, b) => QRArt.contrast(QRArt.hex2rgb(a), QRArt.hex2rgb(b));
+  ok("the admin's Slate accent is #7fb7ff in the dark, never turns, and its Save pill reads on the save bar",
+    (slate["--amb-d-accent"] || "").toLowerCase() === "#7fb7ff" && /data-theme="dark" data-mood="slate">/.test(adm) && !/data-amb-hour/.test(adm) &&
+    hourSels.length >= 12 && hourSels.every((s) => /:not\(\[data-mood="slate"\]\)/.test(s)) &&
+    !!onAccentDark && cS(onAccentDark, "#7fb7ff") >= 4.5 && /^#[0-9a-f]{6}$/i.test(slate["--amb-d-solid-capsule"] || "") && cS("#7fb7ff", slate["--amb-d-solid-capsule"]) >= 3,
+    slate["--amb-d-accent"] + ", " + hourSels.length + " hour selectors");
 }
 
 /* --------------------------------------------------------------------- verdict */
