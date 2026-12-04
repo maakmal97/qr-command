@@ -1292,8 +1292,8 @@ body.view-code .bar{animation:bar-in 240ms var(--ease) 30ms backwards;}
   transform-origin:center;
 }
 
-/* The ring that leaves the coin when a save starts: a hairline in the accent, gone before it can
- * become clutter. */
+/* The ring that leaves the coin when a save starts: a hairline in the first ink (it is drawn on the
+ * sky), gone before it can become clutter. */
 @keyframes flash{
   from{opacity:.4;transform:scale(1);}
   to{opacity:0;transform:scale(1.12);}

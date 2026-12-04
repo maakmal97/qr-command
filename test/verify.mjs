@@ -2538,9 +2538,10 @@ async function runApp(opts) {
     /name="color-scheme" content="dark"/.test(idx) && /name="color-scheme" content="dark"/.test(adm));
   /* AT REST THE HOUR IS EACH MOOD'S OWN COLOURS. Every value the hour's rest sets is its blend at
    * 100 per cent, which is the blend's last colour; that must be the mood's own value, light and dark.
-   * One kind is Ambient's exception, measured 05 Dec 2026 on 0.7.52: the capsule's glass keeps one
-   * alpha through a turn, so at rest it may be more opaque than the mood's own (Lagoon light .83 for
-   * .81, Flare dark .85 for .83), never less, and of the mood's own colour. This app never draws that
+   * One kind is Ambient's exception, measured 05 Dec 2026 on 0.7.53: the capsule's glass keeps one
+   * alpha through a turn, so at rest it may be more opaque than the mood's own (Flare light .86 for
+   * .82, Flare dark .85 for .84; Lagoon and Dusk equal), never less, and of the mood's own colour.
+   * Flare light's .04 sits near the .05 allowed: a wider gap fails here first. This app never draws that
    * glass (no tab bar, save bar or record foot; its own sheet reads the solid capsule), so what it
    * shows at rest is the mood's own, as it was under mood.js. */
   const registered = [...cssM.matchAll(/@property (--amb-[a-z0-9-]+)/g)].map((m) => m[1]);
@@ -2610,10 +2611,40 @@ async function runApp(opts) {
     ".pill.save:hover:not(:disabled)|background": "the same fill under a pointer",
   };
   const accentUses = [];
-  for (const [sel, body] of ownRules) for (const m of body.matchAll(/([a-z-]+)\s*:[^;]*var\(--amb-accent\)/g)) accentUses.push(sel.replace(/\s+/g, " ") + "|" + m[1]);
-  ok("every accent this app draws is counted (" + Object.keys(ACCENT_GROUNDS).length + "), each on a ground Ambient measures",
-    accentUses.length === Object.keys(ACCENT_GROUNDS).length && accentUses.every((u) => u in ACCENT_GROUNDS),
-    accentUses.filter((u) => !(u in ACCENT_GROUNDS)).join(", ") || accentUses.length + " uses");
+  for (const [sel, body] of ownRules) for (const m of body.matchAll(/([a-z-]+)\s*:[^;]*var\(\s*--amb-accent\s*[,)]/g)) accentUses.push(sel.replace(/\s+/g, " ") + "|" + m[1]);
+  /* Ambient's own sheet draws the accent too: `.amb :focus-visible` rings every focusable control in
+   * the public page's .amb shell, on the sky as well. So every kind of link and button the page builds
+   * (index.html's, and those app.js makes) must carry its own :focus-visible rule here, and no amb-*
+   * class the page uses may bring an Ambient rule that reads the accent. The admin is no .amb shell. */
+  const appSrcJs = read(path.join(REPO, "src", "app", "app.js")), idxSrc = read(path.join(REPO, "src", "app", "index.html"));
+  const focusKinds = new Set(), focusOff = [];
+  for (const m of idxSrc.matchAll(/<(?:a|button)\b[^>]*\bclass="([^"]+)"/g)) focusKinds.add(m[1].split(/\s+/)[0]);
+  for (const m of idxSrc.matchAll(/<(?:a|button)\b(?![^>]*\bclass=)[^>]*>/g)) focusOff.push("unclassed in index.html: " + m[0]);
+  const jsLines = appSrcJs.split("\n");
+  jsLines.forEach((line, i) => {
+    const m = /(\w+)\s*=\s*document\.createElement\(([^)]*)\)/.exec(line);
+    if (!m || !/"(?:a|button)"/.test(m[2])) return;
+    const near = jsLines.slice(i, i + 12).join("\n");
+    const cls = new RegExp("\\b" + m[1] + "\\.className = (?:\"([^\" ]+)|classOf\\()").exec(near);
+    if (cls) focusKinds.add(cls[1] || "tile");
+    else if (!new RegExp("removeChild\\(" + m[1] + "\\)").test(near)) focusOff.push("unclassed in app.js line " + (i + 1));
+  });
+  for (const k of focusKinds) if (!ownRules.some(([s]) => s.split(",").some((x) => new RegExp("\\." + k + ":focus-visible$").test(x.trim())) )) focusOff.push(k + " has no :focus-visible of its own");
+  const ambRules = [...read(path.join(PUB, "ambient.css")).replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter((m) => /var\(\s*--amb-accent\s*[,)]/.test(m[2])).map((m) => m[1].replace(/\s+/g, " ").trim());
+  const ambClasses = new Set([...[...idxSrc.matchAll(/\bclass="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)),
+    ...[...appSrcJs.matchAll(/["' ](amb-[a-z0-9_-]+)/g)].map((m) => m[1])].filter((c) => /^amb-/.test(c)));
+  for (const c of ambClasses) {
+    const re = new RegExp("\\." + c.replace(/[-_]/g, (x) => "\\" + x) + "(?![\\w-])");
+    const hit = ambRules.find((s) => re.test(s));
+    if (hit) focusOff.push(c + " brings Ambient's accent (" + hit.slice(0, 80) + ")");
+  }
+  ok("every accent this app draws is counted (" + Object.keys(ACCENT_GROUNDS).length + "), each on a ground Ambient measures, and none comes from Ambient's sheet",
+    accentUses.length === Object.keys(ACCENT_GROUNDS).length && accentUses.every((u) => u in ACCENT_GROUNDS) &&
+    focusKinds.size >= 7 && ambClasses.size >= 5 && ambRules.some((s) => s === ".amb :focus-visible") &&
+    focusOff.length === 0 && !/\bclass="(?:[^"]*\s)?amb(?:\s[^"]*)?"/.test(adm),
+    [...accentUses.filter((u) => !(u in ACCENT_GROUNDS)), ...focusOff].join(", ") ||
+      accentUses.length + " uses; own rings for " + [...focusKinds].join(" ") + "; " + ambClasses.size + " amb classes clear");
 
   /* A FOCUS RING THAT CAN FALL ON THE SKY IS THE FIRST INK, as Ambient's .amb-mesh :focus-visible is:
    * the header's links and the rails, every pill, a tile (the list's first rows stand on the sky), the
