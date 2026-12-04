@@ -25,8 +25,9 @@ reads on the Transfer view, carried to Salt Counter by its paysync).
 ## Design tokens source (CLAUDE.md rule 7)
 Ambient since 17 Nov 2026 (salt-ds until then): `Code\ambient-ds\src\tokens.css` and `ambient.css`,
 pulled whole and locked by `tools/designsync.mjs` (Ambient's `consumer/designsync.mjs`). From a
-worktree `..\ambient-ds` does not exist: set `AMBIENT_DS`. Last pulled 05 Dec 2026: Ambient 0.7.52
-at b039408. The public page uses Ambient's shell, split panes, codeframe and plate; the admin
+worktree `..\ambient-ds` does not exist: set `AMBIENT_DS`. Last pulled 05 Dec 2026: Ambient 0.7.53
+at 0fcf225 (an accent per mood; the suite counts every accent the app draws, each with its ground, and a
+focus ring that can fall on the sky is the first ink). The public page uses Ambient's shell, split panes, codeframe and plate; the admin
 uses the app's own controls. Carried: `ambient.css` and `hour.js`; not yet `ambient.js`, `icons.svg`.
 The mood clock is Ambient's `hour.js` (since 0.7.52, replacing this app's `mood.js`): `<html>` carries
 `data-mood="lagoon" data-amb-hour`, and hour.js sets `data-amb-now` and `data-amb-turn` there, driving
