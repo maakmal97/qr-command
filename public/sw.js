@@ -3,17 +3,17 @@
  * activate. There is no version constant to remember to bump, because a constant someone has
  * to remember is a constant that eventually goes stale.
  */
-const CACHE = "pay-c98030702ab6";
+const CACHE = "pay-8299f0c323b2";
 const SHELL = [
   "./",
-  "./ambient.css?v=c98030702ab6",
-  "./app.css?v=c98030702ab6",
-  "./hour.js?v=c98030702ab6",
-  "./app.js?v=c98030702ab6",
-  "./qr-art.js?v=c98030702ab6",
-  "./qrcode.js?v=c98030702ab6",
-  "./marks.js?v=c98030702ab6",
-  "./data.js?v=c98030702ab6"
+  "./ambient.css?v=8299f0c323b2",
+  "./app.css?v=8299f0c323b2",
+  "./hour.js?v=8299f0c323b2",
+  "./app.js?v=8299f0c323b2",
+  "./qr-art.js?v=8299f0c323b2",
+  "./qrcode.js?v=8299f0c323b2",
+  "./marks.js?v=8299f0c323b2",
+  "./data.js?v=8299f0c323b2"
 ];
 
 self.addEventListener("install", (e) => {

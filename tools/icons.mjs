@@ -1,81 +1,56 @@
-/* icons.mjs - the app's own icon set, drawn in the Salt identity (15 Sep 2026).
+/* icons.mjs - the app's own icon set, drawn on Ambient (since 17 Dec 2026, his pick "Glass").
  *
- *   node tools/icons.mjs          the five icons below
- *   node tools/icons.mjs --tab    favicon-tab.png alone, the coin on a clear ground
+ *   node tools/icons.mjs          the six icons below
  *
- * Writes favicon-32, apple-touch-icon (180), icon-192, icon-512 and icon-maskable-512 into
- * public/. Run by hand when the icon changes, like vectorise.mjs; the build does not touch
- * them. One drawing at every size: an obsidian ground, a coin struck in brass and copper, and
- * on its slate face the eye of a QR code in salt, which is the one shape that says "code"
- * at sixteen pixels. The maskable icon keeps everything inside the inner 80 per cent, which
- * is the safe zone Android crops to; the others fill the square, since iOS rounds it itself.
+ * Writes favicon-tab (64), favicon-32, apple-touch-icon (180), icon-192, icon-512 and icon-maskable-512 into public/.
+ * Run by hand when the icon changes, like vectorise.mjs; the build does not touch them. One drawing at every size: the
+ * eye of a QR code, the one shape that says "code" at sixteen pixels, in white on a disc of Ambient's glass over
+ * Lagoon's mesh (the `.amb-mesh` recipe in ambient.css: three radial gradients over the mood's base, Lagoon's dark
+ * tokens of Ambient 0.7.57). The same recipe draws Salt Counter, Salt Admin and Salt Desk in salt-command's
+ * tools/app-icons.mjs, each over its own mood. The mark stands inside the central circle of 40 per cent of the side,
+ * the zone Android keeps under any mask, so the maskable icon is the same drawing. The tab's (his word of 24 Oct 2026:
+ * no black ground) is the mark larger with no disc, on a tile whose corners are round and clear.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createCanvas } from "@napi-rs/canvas";
+import { createCanvas, loadImage } from "@napi-rs/canvas";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PUB = path.resolve(HERE, "..", "public");
+const S = 512, C = 256;
+const LAGOON = ["#1b2d4d", "#1b7a9a", "#00881b", "#008560"];   // --amb-d-base, --amb-d-mesh-1, -2, -3
 
-const OBSIDIAN = "#05080a", SLATE = "#0b1215", BRASS = "#c5a059", COPPER = "#b87333", SALT = "#f2f4f5";
+function svg(tab) {
+  const [base, m1, m2, m3] = LAGOON, id = tab ? "t" : "h";
+  const rg = (n, cx, cy, rx, ry, col, a, b) => `<radialGradient id="${id}${n}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(${cx} ${cy}) scale(${rx} ${ry})"><stop offset="${a}" stop-color="${col}"/><stop offset="${b}" stop-color="${col}" stop-opacity="0"/></radialGradient>`;
+  const sw = tab ? 60 : 40, k = tab ? 1.15 : 0.9;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}"><defs>`
+    + rg("a", 0, S * 0.58, S * 0.98, S * 0.86, m1, 0.16, 0.8) + rg("b", S, 0, S * 0.74, S * 0.8, m2, 0.14, 0.78) + rg("c", S * 0.64, S * 0.48, S * 0.5, S * 0.5, m3, 0, 0.74)
+    + `<linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient></defs>`
+    + `<rect width="${S}" height="${S}" fill="${base}"/><rect width="${S}" height="${S}" fill="url(#${id}a)"/><rect width="${S}" height="${S}" fill="url(#${id}c)"/><rect width="${S}" height="${S}" fill="url(#${id}b)"/>`
+    + (tab ? "" : `<circle cx="256" cy="256" r="178" fill="#fff" fill-opacity=".16" stroke="url(#${id}r)" stroke-width="5"/>`)
+    + `<g transform="translate(${C} ${C}) scale(${k}) translate(${-C} ${-C})" fill="#fff" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">`
+    + `<rect x="150" y="150" width="212" height="212" rx="44" fill="none" stroke-width="${sw}"/><rect x="214" y="214" width="84" height="84" rx="18" stroke="none"/></g></svg>`;
+}
 
-function draw(size, maskable, tab) {
-  const cv = createCanvas(size, size);
-  const g = cv.getContext("2d");
-  /* the browser tab's icon (24 Oct 2026, his word: no black background) is the same coin on a CLEAR ground, drawn larger
-     in its canvas so it reads at sixteen pixels; the others keep their obsidian ground, which a home screen would fill black anyway */
-  if (!tab) {
-    g.fillStyle = OBSIDIAN;
-    g.fillRect(0, 0, size, size);
-  }
-
-  const c = size / 2;
-  const R = size * (tab ? 0.48 : maskable ? 0.36 : 0.42);   // the coin's outer radius
-  const rim = R * 0.14;
-
-  // The rim: brass at the top left falling to copper at the bottom right, as every mark does.
-  const grad = g.createLinearGradient(c - R, c - R, c + R, c + R);
-  grad.addColorStop(0, BRASS);
-  grad.addColorStop(1, COPPER);
-  g.beginPath();
-  g.arc(c, c, R, 0, Math.PI * 2);
-  g.fillStyle = grad;
-  g.fill();
-
-  // The face.
-  g.beginPath();
-  g.arc(c, c, R - rim, 0, Math.PI * 2);
-  g.fillStyle = SLATE;
-  g.fill();
-
-  // The eye: a 7-module finder pattern, 1:1:3:1:1, in salt.
-  const eye = (R - rim) * 1.1;          // the eye's full width
-  const m = eye / 7;                     // one module
-  const x0 = c - eye / 2, y0 = c - eye / 2;
-  g.fillStyle = SALT;
-  g.fillRect(x0, y0, eye, eye);
-  g.fillStyle = SLATE;
-  g.fillRect(x0 + m, y0 + m, eye - 2 * m, eye - 2 * m);
-  g.fillStyle = SALT;
-  g.fillRect(x0 + 2 * m, y0 + 2 * m, eye - 4 * m, eye - 4 * m);
+async function draw(size, tab) {
+  const img = await loadImage(Buffer.from(svg(tab)));
+  const cv = createCanvas(size, size), g = cv.getContext("2d");
+  if (tab) { g.beginPath(); g.roundRect(0, 0, size, size, size * 0.22); g.clip(); }
+  g.drawImage(img, 0, 0, size, size);
   return cv.toBuffer("image/png");
 }
 
 const out = [
-  ["favicon-32.png", 32, false],
+  ["favicon-tab.png", 64, true],
+  ["favicon-32.png", 32, true],
   ["apple-touch-icon.png", 180, false],
   ["icon-192.png", 192, false],
   ["icon-512.png", 512, false],
-  ["icon-maskable-512.png", 512, true],
+  ["icon-maskable-512.png", 512, false],
 ];
-/* `--tab` writes the tab icon alone: redrawing the others could move bytes the shell cache and the manifest already hold */
-if (process.argv.includes("--tab")) {
-  fs.writeFileSync(path.join(PUB, "favicon-tab.png"), draw(64, false, true));
-  console.log("  wrote favicon-tab.png");
-} else {
-  for (const [name, size, maskable] of out) {
-    fs.writeFileSync(path.join(PUB, name), draw(size, maskable));
-    console.log("  wrote " + name);
-  }
+for (const [name, size, tab] of out) {
+  fs.writeFileSync(path.join(PUB, name), await draw(size, tab));
+  console.log("  wrote " + name);
 }
