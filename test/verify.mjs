@@ -1944,11 +1944,11 @@ section("6. One build id, everywhere");
     [...new Set(inHtml)].join(", ") + " vs " + rev.id);
   ok("index.html has no unstamped local script or stylesheet",
     !/(?:src|href)="\.\/(?!favicon|apple-touch|manifest)[^"?]+\.(?:js|css)"/.test(indexHtml));
-  /* his word of 24 Oct 2026: the tab is titled QR and its icon has no black ground */
+  /* his word of 16 Dec 2026: the tab is titled Salt QR (it was QR from 24 Oct 2026), and its icon has no black ground */
   const adminHtml = read(path.join(PUB, "admin", "index.html"));
-  ok("the tab is titled QR, and the list sets the same title when it returns to it",
-    /<title>QR<\/title>/.test(indexHtml) && !/<title>QR Command<\/title>/.test(indexHtml) && /document\.title = "QR";/.test(read(path.join(PUB, "app.js"))) && !/document\.title = "QR Command"/.test(read(path.join(PUB, "app.js"))));
-  /* his word of 30 Oct 2026: the app is Salt QR on the home screen and in the manifest; the tab stays QR */
+  ok("the tab is titled Salt QR, and the list sets the same title when it returns to it",
+    /<title>Salt QR<\/title>/.test(indexHtml) && !/<title>QR<\/title>/.test(indexHtml) && /document\.title = "Salt QR";/.test(read(path.join(PUB, "app.js"))) && !/document\.title = "QR";/.test(read(path.join(PUB, "app.js"))));
+  /* his word of 30 Oct 2026: the app is Salt QR on the home screen and in the manifest; the tab too since 16 Dec 2026 */
   {
     const man = JSON.parse(read(path.join(PUB, "manifest.webmanifest")));
     ok("the home screen and the manifest name the app Salt QR, never QR Command",
@@ -1963,10 +1963,13 @@ section("6. One build id, everywhere");
     const cv = createCanvas(64, 64), g = cv.getContext("2d");
     g.drawImage(tab, 0, 0);
     const at = (x, y) => [...g.getImageData(x, y, 1, 1).data];
-    ok("the tab icon is 64px and its ground is clear: every corner and edge midpoint outside the coin is fully transparent",
-      tab.width === 64 && tab.height === 64 && [[0, 0], [63, 0], [0, 63], [63, 63], [0, 32], [63, 32], [3, 3]].every(([x, y]) => at(x, y)[3] === 0), JSON.stringify([at(0, 0), at(3, 3)]));
-    ok("and the coin is solid on it: the rim at the top is opaque brass and the eye's salt is opaque at the centre, not the obsidian 5,8,10 ground",
-      at(32, 3)[3] === 255 && at(32, 3)[0] > 150 && at(32, 32)[3] === 255 && at(32, 32).slice(0, 3).join() !== "5,8,10", JSON.stringify([at(32, 3), at(32, 32)]));
+    /* his pick of 16 Dec 2026, "Glass": the eye in white on Lagoon's mesh, on a tile whose corners are round and clear */
+    ok("the tab icon is 64px and its corners are clear: no square tile behind it",
+      tab.width === 64 && tab.height === 64 && [[0, 0], [63, 0], [0, 63], [63, 63], [1, 1]].every(([x, y]) => at(x, y)[3] === 0), JSON.stringify([at(0, 0), at(1, 1)]));
+    const white = (q) => q[3] === 255 && q[0] >= 235 && q[1] >= 235 && q[2] >= 235;
+    ok("and the eye is white and solid on Lagoon: the centre and the frame white, the ground between them and at the edge Lagoon's blue and green, never red",
+      white(at(32, 32)) && white(at(32, 13)) && [at(32, 23), at(32, 2), at(2, 32)].every((q) => q[3] === 255 && !white(q) && q[2] > q[0] && q[1] > q[0]),
+      JSON.stringify([at(32, 32), at(32, 13), at(32, 23), at(32, 2), at(2, 32)]));
   }
   ok("data.js records the same build id", new RegExp('QR_BUILD = "' + rev.id + '"').test(dataSrc));
   ok("rev.json counts the codes it actually shipped", rev.codes === shipped.length);
