@@ -24,6 +24,13 @@
 }
 /* :where() keeps these as light as a bare element, so a part's one class always outranks them */
 :where(.amb) button, :where(.amb) input, :where(.amb) select, :where(.amb) textarea { font: inherit; color: inherit; }
+/* inline code (0.7.57): a command or a file name in a sentence, a cell or a fold's text, in the system's mono face at the line's own
+   size (the browser's own face is a size smaller), never under 12px, and broken only where a line cannot hold it (break-word: anywhere
+   broke short names in Salt's pages, the review's measure), so a long path never pushes a page sideways */
+:where(.amb) code { font-family: var(--amb-font-mono); font-size: max(12px, 1em); overflow-wrap: break-word; }
+/* in the second ink, which measures 4.5:1 or more on every ground a sentence stands on (build-tokens.mjs), so the mono face at 400 does
+   not read as heavy as strong beside the text face (Fable's design review); on the mesh and the flood the ink alone is set (rule 4) */
+:where(.amb code:not(.amb-mesh *, .amb-slide__head *, .amb-slide--break *)) { color: var(--amb-ink-2); }
 /* and each control states its own face and colour too, so an app's bare `button { ... }`, loaded
    before this file or after it, cannot reach in and change them */
 .amb-pill, .amb-circle, .amb-chip, .amb-more, .amb-segment__opt, .amb-plate__row, .amb-input, .amb-tab, .amb-action, .amb-handle, .amb-row, .amb-row__main { font-family: inherit; }
@@ -301,6 +308,8 @@
 .amb-row { position: relative; width: 100%; min-height: var(--amb-row-h); padding: var(--amb-space-2) 0; }
 .amb-row::after { content: ""; position: absolute; inset: auto 0 0 var(--amb-hairline-inset); height: 1px; background: var(--amb-line); }
 .amb-list > :last-child.amb-row::after, .amb-list > :last-child > .amb-row::after { display: none; }
+/* and the last row shown, where every line after it is hidden (filters that narrow by themselves, 0.7.57) */
+.amb-list > .amb-row:not(:has(~ :not([hidden])))::after { display: none; }
 /* a row is tappable whole (an a or a button), or carries .amb-row__main beside its own controls */
 .amb-row__main { flex: 1 1 auto; min-width: 0; min-height: var(--amb-thumb); padding: 0; }
 a.amb-row, button.amb-row, .amb-row__main {
@@ -792,7 +801,8 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 @container amb (max-width: 719px) {
   .amb-table--stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .amb-table--stack tr { display: grid; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--amb-line); }
-  .amb-table--stack td { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--amb-space-2); padding: 0; border: 0; }
+  /* no gap between a cell's own lines, so a figure's second line stands under it, not nearer the next label (0.7.57, Fable) */
+  .amb-table--stack td { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0 var(--amb-space-2); padding: 0; border: 0; }
   .amb-table--stack td::before { content: attr(data-label); font-size: var(--amb-text-caption); font-weight: 600; color: var(--amb-ink-2); }
   /* 0.7.49: a second line in a stacked cell stands under its figure or words, not under the label (it was the grid's next item, so it took the
      label's column) */
@@ -2043,6 +2053,21 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
    ring 2px wide: in its kind's hue, or with no kind in the hairline, which no kind can be taken for. The
    ring is the thumb's border, so it is drawn inside the thumb's edge and nothing the thumb holds covers it */
 .amb-thumb--ring { border: 2px solid var(--amb-kind, var(--amb-line)); background: var(--amb-surface); }
+/* a ring that breathes (0.7.54): is-live on a ringed thumb marks something at work now, an agent or a run, and a second ring in the
+   ring's own hue swells softly out of it and settles back, opacity and transform alone, on the slow tier. It is never the only sign:
+   the word stands beside it (Working, in amb-pos, leading its row's second line), and the builder refuses a live ring without it, but
+   in a sheet's head, whose sheet says it. Reduced motion stills it (both tiers are nothing and no animation runs), and so does a page
+   past its limit of age (data-amb-aged on <html>, from an age's data-amb-stale), so a page left open never looks busy; still, the
+   echo is not drawn at all. The thumb lets the echo past its edge, so a picture it holds keeps the thumb's corners by its own. The echo
+   says nothing the ring and the word do not: the ring's hue, on the grounds the ring is measured on, never stronger than the ring, so
+   it adds no pair to measure. Forced colours draw it in CanvasText; paper never shows it */
+.amb-thumb--ring.is-live { position: relative; overflow: visible; }
+.amb-thumb--ring.is-live > :is(img, canvas) { border-radius: inherit; }
+.amb-thumb--ring.is-live::after { content: ""; position: absolute; inset: -2px; border: 2px solid var(--amb-kind, var(--amb-line)); border-radius: inherit; opacity: 0; pointer-events: none; animation: amb-breathe calc(var(--amb-dur) * 6) ease-in-out infinite alternate; }
+[data-amb-aged] .amb-thumb--ring.is-live::after { animation: none; }
+@keyframes amb-breathe { from { opacity: 0; transform: scale(1); } to { opacity: .55; transform: scale(1.25); } }
+@media (forced-colors: active) { .amb-thumb--ring.is-live::after { border-color: CanvasText; } }
+@media print { .amb-thumb--ring.is-live::after { content: none; } }
 /* Panes, the owner's word for Salt Admin: like Mail or Messages on a Mac. From 960px wide and 640px tall, a
    split of panes holds its screen still: the hero keeps its place at the top, the split fills the rest of
    the screen's height, and each of its two stacks scrolls on its own, from the top, so a long queue never
@@ -2236,6 +2261,8 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 .amb-skeleton--line { display: block; height: 14px; }
 .amb-skeleton--short { width: 45%; }
 .amb-empty { padding: var(--amb-space-8) var(--amb-space-4); font-size: var(--amb-text-subhead); color: var(--amb-ink-2); text-align: center; }
+/* a list's none line under filters that narrow by themselves (0.7.57) says it as a table's none line does: its size, its side, its room */
+.amb-list > .amb-empty[data-amb-none] { padding: var(--amb-space-3) 0; font-size: var(--amb-text-footnote); text-align: start; }
 .amb-eq { flex: none; display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
 .amb-eq > i { width: 3px; height: 100%; border-radius: 2px; background: var(--amb-accent); transform-origin: bottom; animation: amb-eq calc(var(--amb-dur) * 2.4) var(--amb-ease) infinite alternate; }
 .amb-eq > i:nth-child(2) { animation-delay: calc(var(--amb-dur) * -0.8); }
@@ -2553,7 +2580,9 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
    is a <text> of the shape's own svg, on its 24 grid: one letter at 10, two at 9 (amb-thumb__letter--2),
    three at 7.2 (amb-thumb__letter--3), so none is drawn under 12px: one or two from 44px, three from 56px,
    none at 36px. The sizes are any thumb's, in order: amb-thumb--sm 36px, amb-thumb--md 44px (a row or a
-   card), the default 56px, amb-thumb--lg 72px (a start tile). */
+   card), the default 56px, amb-thumb--lg 72px (a start tile). The letter's x is 12, the middle across; a shape that lies on the
+   diagonal may move its letter off the middle across it, away from the straight side the letter's top meets, by no more than 1 (0.7.55: a capsule's V stood 1.7px from its straight side
+   at 44px, 2.6px at 12.5). */
 .amb-thumb--md { width: 44px; height: 44px; }
 .amb-thumb--lg { width: 72px; height: 72px; }
 /* a row led by a 44px thumb starts its hairline where its text does, 12px past the thumb */
@@ -2569,6 +2598,9 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 .amb-thumb--sm > .amb-thumb__shape { width: 24px; height: 24px; }
 .amb-thumb--md > .amb-thumb__shape { width: 32px; height: 32px; }
 .amb-thumb--lg > .amb-thumb__shape { width: 52px; height: 52px; }
+/* forced colours: a mark's letter is cut out in the thumb's ground, which is Canvas there; an svg's fill is not forced. After the base rule, which has the
+   same weight (0.7.56: placed in the forced colours block above it, 0.7.55's line never took effect) */
+@media (forced-colors: active) { .amb-thumb__letter { fill: Canvas; } }
 
 /* A week of open hours: a row a day, Mon to Sun and then any dated days, each its name, a bar of the day's
    24 hours and the day's hours in words under it. The bar is an inline SVG in hours (viewBox 0 0 24 1), so a
