@@ -2170,14 +2170,17 @@ async function runApp(opts) {
   };
   const plainDraw = QRArt.draw;
   calls.cards = [];   // the sky each saved card was drawn on
+  calls.cardCanvases = [];   // and the canvas the page drew it into
   const style = opts.style || {};   // the page's tokens, as getComputedStyle reads them
   const art = Object.assign({}, QRArt, {
     draw(canvas, payload, o) { if (!o.decorative) calls.draws.push(o.seed); return plainDraw(canvas, payload, o); },
-    drawCard(canvas, payload, o) { calls.cards.push(o.sky || null); return QRArt.drawCard(canvas, payload, o); }
+    drawCard(canvas, payload, o) { calls.cards.push(o.sky || null); calls.cardCanvases.push(canvas); return QRArt.drawCard(canvas, payload, o); }
   });
   const sched = (fn, ms, every) => { const id = nextId++; timers.set(id, { at: now + (ms || 0), fn, every: every ? ms : 0 }); return id; };
+  const watchers = [];   // what the page observes on <html>: hour.js's turn of the minute
   const self_ = {
     AbortController, QR_CODES: accounts, QR_BUILD: "testbuild", QRArt: art, MARKS: {}, devicePixelRatio: opts.dpr || 3,
+    MutationObserver: class { constructor(cb) { this.cb = cb; } observe(_el, o) { watchers.push({ cb: this.cb, o }); } },
     matchMedia: () => ({ matches: true }),     // motion off: nothing waits on an animation
     requestIdleCallback: (fn) => { idles.push(fn); return idles.length; },
     fetch: async (url, init) => {
@@ -2231,6 +2234,9 @@ async function runApp(opts) {
     },
     // the coins held: full-size canvases the page made and has not shrunk away
     held: () => made.filter((c) => c.width >= 1000).length,
+    made,
+    // hour.js turns the minute: data-amb-turn is set on <html>, and whoever watches it is told
+    turnMinute() { for (const w of watchers) if ((w.o.attributeFilter || []).includes("data-amb-turn")) w.cb([{ attributeName: "data-amb-turn" }]); },
     fullDraws: (key) => calls.draws.filter((k) => !key || k === key).length,
     async openKey(key) { loc.hash = "#" + key; listeners.win.popstate(); await flush(); },
     pressRail(label) { byId.rails.children.find((b) => b.textContent === label).on.click(); },
@@ -2482,13 +2488,25 @@ async function runApp(opts) {
     await press();
     ok("a second save in the same minute takes the card kept", app.calls.cards.length === kept, "drawn " + (app.calls.cards.length - kept) + " more");
 
+    ok("no card's canvas is kept once its picture is taken: each the page drew into is freed",
+      app.calls.cardCanvases.length >= 1 && app.calls.cardCanvases.every((cv) => app.made.includes(cv) && cv.width === 0),
+      app.calls.cardCanvases.map((cv) => cv.width).join(", "));
+
+    // hour.js turns a minute of the turn: the card is drawn again in idle time, before any tap
     app.style["--amb-base"] = "rgb(49, 38, 73)";
     app.style["--amb-mesh-1"] = "oklch(0.6 0.15 30)";
-    await press();
+    app.turnMinute();
+    ok("a minute of a turn draws nothing in the gesture's way: the redraw waits for idle time", app.calls.cards.length === kept);
+    await app.drain();
     const later = { base: [49, 38, 73], mesh: [[202, 87, 71], [168, 98, 94], [176, 64, 176]], opacity: 0.6 };
-    ok("once the sky moves, the next save draws the card again on the new sky",
-      app.calls.cards.length === kept + 1 && JSON.stringify(app.calls.cards.slice(-1)[0]) === JSON.stringify(later) && (await bytes()).equals(drawn(later)),
-      JSON.stringify(app.calls.cards.slice(-1)[0]));
+    ok("once the sky moves, the open code's card is drawn again on the new sky in idle time",
+      app.calls.cards.length === kept + 1 && JSON.stringify(app.calls.cards.slice(-1)[0]) === JSON.stringify(later),
+      "drawn " + (app.calls.cards.length - kept) + ", " + JSON.stringify(app.calls.cards.slice(-1)[0]));
+    await press();
+    ok("and the tap that follows takes that card, the new sky's, without drawing it",
+      app.calls.cards.length === kept + 1 && (await bytes()).equals(drawn(later)), "drawn " + (app.calls.cards.length - kept));
+    app.turnMinute(); await app.drain();
+    ok("a turned minute with the sky unchanged draws nothing", app.calls.cards.length === kept + 1, "drawn " + (app.calls.cards.length - kept));
 
     app.style["--amb-mesh-2"] = "nonsense";
     await press();

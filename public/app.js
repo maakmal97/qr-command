@@ -935,6 +935,7 @@
     var cv = document.createElement("canvas");
     self.QRArt.drawCard(cv, a.payload, artFor(a, { plain: false, sky: sky || undefined }));
     var url = cv.toDataURL("image/png");
+    cv.width = cv.height = 0;   // 8 MB given back now: iOS counts every canvas against one budget
     var bin = atob(url.slice(url.indexOf(",") + 1));
     var buf = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
@@ -944,6 +945,20 @@
     try { file = new File([blob], name, { type: "image/png" }); } catch (e) { /* older browsers */ }
     cards[a.key] = { blob: blob, file: file, name: name, sky: sig };
     return cards[a.key];
+  }
+
+  /* THE CARD STAYS DRAWN AHEAD THROUGH A TURN. hour.js moves the sky each minute of 05:00, 16:00
+   * and 19:00 by setting data-amb-now and data-amb-turn on <html>; each time it does, the open
+   * code's card is drawn again in idle time, so a tap takes a card already drawn instead of
+   * drawing 1,200 by 1,800 and two shadows inside the gesture. */
+  function watchSky() {
+    if (!self.MutationObserver) return;
+    new self.MutationObserver(function () {
+      var a = CODES[idx];
+      if (document.hidden || document.body.className.indexOf("view-code") < 0) return;
+      if (!a || plate(a) || down(a) || viewOf(a) !== "qr") return;
+      idle(function () { if (CODES[idx] === a && !down(a)) cardOf(a); });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-amb-now", "data-amb-turn"] });
   }
 
   /* The sky as the page paints it this minute: Ambient's base and three mesh stops, read from
@@ -1395,6 +1410,7 @@
     // screen; this only narrows the window between a change made on /admin/ and the phone
     // agreeing, and a network round trip must never hold up the first frame.
     watchState();
+    watchSky();
 
     // The first frame is the list, dealt in. Anything else would flash the wrong screen.
     document.body.className = "view-list fresh";
