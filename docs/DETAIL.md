@@ -18,8 +18,12 @@ Every number here is re-asserted by `npm test`.
   `randOf(seedOf(key))`; both faces share one diameter. The rim glow is clipped out of the light
   field; the shadow is `filter: drop-shadow` from alpha; a gradient field cost 1,244 KB against
   45 KB flat; `draw()` reports `meta.grid` from the options it actually used.
-- `drawCard` renders 1,200 px for the gallery; the suite decodes every card and one halved to
-  700 px.
+- `drawCard` renders 1,200 by 1,800 px for the gallery, the screen as it looks (his word of 18 Dec
+  2026): the sky the page shows that minute (`skyNow()` in `app.js` reads Ambient's tokens; the
+  card is drawn again once the sky moves), the coin at 83 per cent of the width under the page's
+  two drop shadows, the sky's foot just above the coin's middle as on a phone, and no caption.
+  The suite decodes every card and one halved to 700 px, matches its sky to Chromium's paint of
+  `.sky` at nine places, and proves each check red by mutation.
 - **Timings**: 4.8 ms to encode against 2 ms to draw, so encoding is cached in `plan()` (a coin
   went 6.8 to 1.59 ms). One `Path2D` for all modules cost 25.8 ms against 1.84 ms for individual
   fills.
