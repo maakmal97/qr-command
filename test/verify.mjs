@@ -236,6 +236,58 @@ const SAFE = QRArt.DEFAULTS.safePhysicalPx;
 }
 
 {
+  /* THE CARD IS THE SCREEN (his word of 18 Dec 2026, "so the saved photo looks like the one the
+   * app is showing"). The sky the page hands it, the coin where the screen puts it under the
+   * same shadow, and nothing written under it. The colours are the page's at 19:38 (Flare to
+   * Dusk, minute 38), as Chromium paints the tokens; the sky's colours at nine places are what
+   * Chromium painted for `.sky` at those fractions of its box on a 384 by 740 phone that minute. */
+  const c = codes[0];
+  const sky = { base: [57, 36, 56], mesh: [[124, 71, 170], [168, 98, 94], [176, 64, 176]], opacity: 0.6 };
+  const cv = createCanvas(8, 8);
+  const meta = QRArt.drawCard(cv, c.payload, { brand: c.brand, label: c.name, seed: c.key, sky });
+  const g = cv.getContext("2d");
+  const px = (x, y) => Array.from(g.getImageData(Math.round(x), Math.round(y), 1, 1).data.slice(0, 3));
+  const off = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+  ok("the saved card is a portrait of 2 by 3, 1,200 by 1,800", cv.width === 1200 && cv.height === 1800 &&
+    meta.cardWidth === 1200 && meta.cardHeight === 1800, cv.width + " by " + cv.height);
+
+  const coin = 1200 - 2 * Math.round(1200 * 0.085), coinTop = 1800 - 156 - coin, skyH = Math.round((coinTop + coin / 2) * 0.85);
+  const painted = [   // [x, y] as fractions of the .sky box, then Chromium's paint of the page
+    [0.05, 0.3, [86, 51, 106]], [0.5, 0.3, [92, 46, 96]], [0.95, 0.3, [99, 59, 70]],
+    [0.05, 0.45, [96, 56, 124]], [0.5, 0.45, [107, 49, 110]], [0.95, 0.45, [87, 49, 71]],
+    [0.05, 0.6, [87, 51, 109]], [0.5, 0.6, [91, 46, 95]], [0.95, 0.6, [64, 38, 61]]];
+  const skyOff = painted.map(([fx, fy, want]) => off(px(fx * 1200, fy * skyH), want));
+  ok("the card's sky is the page's: at nine places it is the colour Chromium paints there, within 3 a channel",
+    skyOff.every((d) => d <= 3), "off by " + skyOff.join(", "));
+  ok("its foot is the sky's base, and its top right corner the second stop at the .sky's opacity over it",
+    off(px(2, 1797), sky.base) <= 2 &&
+    off(px(1197, 2), sky.base.map((b, i) => b + (sky.mesh[1][i] - b) * sky.opacity)) <= 3,
+    "foot " + px(2, 1797) + ", corner " + px(1197, 2));
+
+  // Nothing written under the coin: below its canvas there is the ground and its shadow, never lighter.
+  const lum = (p) => 0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2];
+  const band = g.getImageData(0, coinTop + coin + 1, 1200, 1800 - coinTop - coin - 1).data;
+  let lightest = 0;
+  for (let i = 0; i < band.length; i += 4) lightest = Math.max(lightest, lum([band[i], band[i + 1], band[i + 2]]));
+  ok("nothing is written under the coin: the band below it is no lighter than the ground",
+    lightest <= lum(sky.base) + 1.5, "lightest " + lightest.toFixed(1) + " against the ground's " + lum(sky.base).toFixed(1));
+
+  /* The coin lies on the page: the page's wide shadow (0 16px 32px) darkens the ground 40 to 80
+   * pixels under the disc (0.78 of the coin's canvas), where the close one (0 3px 4px) has gone. */
+  const discFoot = coinTop + coin / 2 + coin * 0.39;
+  let under = 0, n = 0;
+  for (let y = discFoot + 40; y <= discFoot + 80; y += 4) { under += lum(px(600, y)); n++; }
+  ok("the coin casts the page's shadow on the ground under it",
+    under / n < lum(sky.base) - 5, "under the disc " + (under / n).toFixed(1) + " against the ground's " + lum(sky.base).toFixed(1));
+
+  // With no sky handed in, the mood the page is written in: Lagoon's dark base.
+  const plainCv = createCanvas(8, 8);
+  QRArt.drawCard(plainCv, c.payload, { brand: c.brand, label: c.name, seed: c.key });
+  ok("with no sky handed in, the card stands on Lagoon's dark base, the mood the page is written in",
+    off(Array.from(plainCv.getContext("2d").getImageData(2, 1797, 1, 1).data.slice(0, 3)), [27, 45, 77]) <= 2);
+}
+
+{
   // The coin's outline is derived from the provider key, so it is stable for ever and
   // different between providers. Both halves of that are worth asserting.
   const opts = Object.assign({}, QRArt.DEFAULTS, { encoder: qrcode });
@@ -2117,8 +2169,11 @@ async function runApp(opts) {
     addEventListener(t, f) { listeners.doc[t] = f; }
   };
   const plainDraw = QRArt.draw;
+  calls.cards = [];   // the sky each saved card was drawn on
+  const style = opts.style || {};   // the page's tokens, as getComputedStyle reads them
   const art = Object.assign({}, QRArt, {
-    draw(canvas, payload, o) { if (!o.decorative) calls.draws.push(o.seed); return plainDraw(canvas, payload, o); }
+    draw(canvas, payload, o) { if (!o.decorative) calls.draws.push(o.seed); return plainDraw(canvas, payload, o); },
+    drawCard(canvas, payload, o) { calls.cards.push(o.sky || null); return QRArt.drawCard(canvas, payload, o); }
   });
   const sched = (fn, ms, every) => { const id = nextId++; timers.set(id, { at: now + (ms || 0), fn, every: every ? ms : 0 }); return id; };
   const self_ = {
@@ -2146,11 +2201,11 @@ async function runApp(opts) {
       back() {}, state: null
     }, loc, nav, self_.fetch,
     (f, ms) => sched(f, ms, false), (id) => timers.delete(id), (f, ms) => sched(f, ms, true), (id) => timers.delete(id),
-    (f) => sched(f, 16, false), () => ({ getPropertyValue: () => "" }));
+    (f) => sched(f, 16, false), () => ({ getPropertyValue: (p) => style[p] || "" }));
 
   const flush = () => new Promise((r) => setImmediate(r));
   const api = {
-    calls, accounts, box, document: document_, coin: byId.coin, body: document_.body, nav, loc, served: (s) => { served = s; },
+    calls, accounts, box, style, document: document_, coin: byId.coin, body: document_.body, nav, loc, served: (s) => { served = s; },
     reads: () => calls.state,
     async advance(ms) {
       const end = now + ms;
@@ -2402,6 +2457,43 @@ async function runApp(opts) {
     await app.openKey(B);
     ok("a different size is drawn afresh", app.fullDraws(B) === sized + 1 && app.coin.width > 0,
       "draws " + sized + " then " + app.fullDraws(B));
+  }
+
+  /* THE CARD IS DRAWN ON THE SKY THE PAGE SHOWS (his word of 18 Dec 2026). The tokens are what
+   * Chromium computes at 19:38, a mix in sRGB for the base and in OKLab for the stops; the
+   * colours they must come to are Chromium's own paint of each string. A minute later in the turn
+   * the sky moves, and the card is drawn again; the same minute takes the card kept. */
+  {
+    const at1938 = { "--amb-base": " color(srgb 0.225229 0.14183 0.218693)", "--amb-mesh-1": " oklab(0.507775 0.0925525 -0.125647)",
+      "--amb-mesh-2": " oklab(0.573476 0.083286 0.0370684)", "--amb-mesh-3": " oklab(0.569803 0.165584 -0.104189)" };
+    const want = { base: [57, 36, 56], mesh: [[124, 71, 170], [168, 98, 94], [176, 64, 176]], opacity: 0.6 };
+    const app = await runApp({ remembered: true, style: Object.assign({}, at1938) });
+    const held = app.document.getElementById("coinbtn");
+    const press = async () => { held.on.pointerdown({ clientX: 0, clientY: 0 }); await app.advance(500); held.on.pointerup(); held.on.click({ preventDefault() {} }); };
+    const bytes = async () => Buffer.from(await app.nav.shared.files[0].arrayBuffer());
+    const drawn = (sky) => { const cv = createCanvas(8, 8); QRArt.drawCard(cv, codes[0].payload, { brand: codes[0].brand, label: codes[0].name, seed: codes[0].key, plain: false, sky }); return cv.toBuffer("image/png"); };
+
+    await app.openKey(A); await app.drain();
+    await press();
+    ok("the saved card is drawn on the page's sky, its colours read as Chromium paints the tokens",
+      app.calls.cards.length >= 1 && JSON.stringify(app.calls.cards.slice(-1)[0]) === JSON.stringify(want) && (await bytes()).equals(drawn(want)),
+      JSON.stringify(app.calls.cards.slice(-1)[0]));
+    const kept = app.calls.cards.length;
+    await press();
+    ok("a second save in the same minute takes the card kept", app.calls.cards.length === kept, "drawn " + (app.calls.cards.length - kept) + " more");
+
+    app.style["--amb-base"] = "rgb(49, 38, 73)";
+    app.style["--amb-mesh-1"] = "oklch(0.6 0.15 30)";
+    await press();
+    const later = { base: [49, 38, 73], mesh: [[202, 87, 71], [168, 98, 94], [176, 64, 176]], opacity: 0.6 };
+    ok("once the sky moves, the next save draws the card again on the new sky",
+      app.calls.cards.length === kept + 1 && JSON.stringify(app.calls.cards.slice(-1)[0]) === JSON.stringify(later) && (await bytes()).equals(drawn(later)),
+      JSON.stringify(app.calls.cards.slice(-1)[0]));
+
+    app.style["--amb-mesh-2"] = "nonsense";
+    await press();
+    ok("a token it cannot read gives the mood the page is written in, never a part-read sky",
+      app.calls.cards.slice(-1)[0] === null, JSON.stringify(app.calls.cards.slice(-1)[0]));
   }
 
   /* THE STORE IS CAPPED AT SIX (owner, 19 Oct 2026): about 3 MB a coin at a ratio of 3. */

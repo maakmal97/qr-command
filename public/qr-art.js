@@ -1138,62 +1138,118 @@ self.QRArt = (function () {
 
   /* ----------------------------------------------------------------- the card */
 
-  /* What gets saved to the gallery. The coin, large, on a dark brand-tinted ground with the
-   * provider underneath, so the picture is worth keeping and worth sending.
+  /* What gets saved to the gallery: THE SCREEN AS IT LOOKS, the code view without its controls
+   * (his word of 18 Dec 2026, "so the saved photo looks like the one the app is showing"). The
+   * sky of the hour floods the top and fades into its base, and the coin lies under the same
+   * shadow at the same place on it: the sky's foot at the coin's middle, as on a phone. No
+   * caption: the provider's name is struck round the rim, as on the page. Until 18 Dec 2026 it
+   * was the coin on a flat ground tinted by the brand, a glow round it and the name in large
+   * type underneath, which looked like nothing the app shows.
    *
-   * It is drawn at a fixed 1400 pixels regardless of the screen, which matters more here than
-   * anywhere else in this file: a saved image is scanned from somebody else's photo library,
-   * often after their messaging app has recompressed it, and there is no second chance to
-   * pinch and zoom. 1400 is nearly four times the measured floor. The card carries the
-   * provider name only, the same as the page, and the test suite decodes it. */
+   * THE SKY IS PASSED IN, never read here: `opts.sky` is { base, mesh: [m1, m2, m3], opacity },
+   * each colour [r, g, b], read by the page from Ambient's tokens at the moment of the save, so
+   * the picture is the mood the screen is in. With none, the mood the page is written in:
+   * Lagoon's dark tokens, which is what a browser with no color-mix() shows.
+   *
+   * The card is a portrait of 2 by 3, a photo's own shape, and its geometry is the screen's: the
+   * sky is the `.sky` box, the card's width and SKY_OF_MID of the coin's middle tall, the
+   * `.amb-mesh` recipe at the `.sky`'s opacity over the base, so the sky fades out just above the
+   * coin's middle as on a phone. Measured in Chromium, the code view at his Android's size (384 by
+   * 740): the sky 333 tall, the coin's middle 393 down (0.85); at 390 by 844, 380 and 443 (0.86).
+   * Under the coin, FOOT of the width, so the arcs end clear of the edge.
+   *
+   * The coin stays the size it was, 83 per cent of the width, so every measurement of the old
+   * card still holds: a saved image is scanned from somebody else's photo library, often after
+   * their messaging app has recompressed it, and there is no second chance to pinch and zoom.
+   * The suite decodes it, whole and at 700 pixels.
+   *
+   * The picture is taller than the old card, so its PNG is larger: in Chromium, Ryt Bank's was
+   * 1,010 KB at 1200 by 1272 and is about 1.6 MB at 1200 by 1800. The look is what was asked. */
+  var SKY_OF_MID = 0.85, FOOT = 0.13;
+  var SKY_LAGOON = { base: [27, 45, 77], mesh: [[27, 122, 154], [0, 136, 27], [0, 133, 96]], opacity: 0.6 };
+
+  function skyOf(opts) {
+    var s = opts && opts.sky, ok = function (c) {
+      return c && c.length === 3 && c.every(function (v) { return typeof v === "number" && isFinite(v); });
+    };
+    if (!s || !ok(s.base) || !s.mesh || s.mesh.length !== 3 || !s.mesh.every(ok)) return SKY_LAGOON;
+    var o = typeof s.opacity === "number" && isFinite(s.opacity) ? Math.max(0, Math.min(1, s.opacity)) : 0.6;
+    return { base: s.base, mesh: s.mesh, opacity: o };
+  }
+
+  function rgba(c, a) {
+    return "rgba(" + c.map(function (v) { return Math.max(0, Math.min(255, Math.round(v))); }).join(",") + "," + a + ")";
+  }
+
+  /* One layer of `radial-gradient(ellipse RX RY at CX CY, colour A, transparent B)` over a box
+   * w by h, all as fractions of the box. A canvas gradient is a circle, so the ellipse is the
+   * unit circle scaled; the clear stop is the colour at nought, so the fade never greys. */
+  function ellipseLayer(g, w, h, cx, cy, rx, ry, col, a, b) {
+    var X = cx * w, Y = cy * h, RX = rx * w, RY = ry * h;
+    g.save();
+    g.transform(RX, 0, 0, RY, X, Y);
+    var grad = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+    grad.addColorStop(a, rgba(col, 1));
+    grad.addColorStop(b, rgba(col, 0));
+    g.fillStyle = grad;
+    g.fillRect(-X / RX, -Y / RY, w / RX, h / RY);
+    g.restore();
+  }
+
   function drawCard(canvas, payload, opts) {
     opts = Object.assign({}, DEFAULTS, opts || {});
     var W = Math.max(600, Math.round(opts.cardWidth || 1200));
     var pad = Math.round(W * 0.085);
     var coinSize = W - pad * 2;
-    var titleH = Math.round(W * 0.145);
-    var H = pad + coinSize + titleH;
+    var H = Math.round(W * 1.5);
+    var mid = H - Math.round(W * FOOT) - Math.round(coinSize / 2);
+    var sky = skyOf(opts);
 
     canvas.width = W;
     canvas.height = H;
     var g = canvas.getContext("2d");
-    var pal = palette(opts.brand || "#5a5a5a", opts.minContrast);
-    var base = hex2rgb(pal.brand);
 
-    /* A FLAT ground, and that is a size decision rather than a taste one. PNG cannot compress
-     * a smooth gradient: every row differs slightly, so its filters find nothing to fold away.
-     * Measured on this very card, a full-bleed gradient background cost 1,244 KB against 45 KB
-     * for a flat fill of the same area, on an image whose whole point is to be saved and sent.
-     * The glow stays, because it is what stops the coin looking pasted on, but it is confined
-     * to a disc around the coin rather than washing the whole card. */
-    g.fillStyle = rgb2hex(mix([16, 15, 26], base, 0.11));
+    // The base, then the sky over it: the .sky box's layers, bottom first, at the .sky's opacity.
+    g.fillStyle = rgba(sky.base, 1);
     g.fillRect(0, 0, W, H);
-
-    var cxg = W / 2, cyg = pad + coinSize / 2, rg0 = coinSize * 0.52, rg1 = coinSize * 0.68;
-    var glow = g.createRadialGradient(cxg, cyg, rg0, cxg, cyg, rg1);
-    glow.addColorStop(0, "rgba(" + base.map(Math.round).join(",") + ",0.26)");
-    glow.addColorStop(1, "rgba(0,0,0,0)");
-    g.fillStyle = glow;
-    g.beginPath();
-    g.arc(cxg, cyg, rg1, 0, Math.PI * 2);
-    g.fill();
+    var sh = Math.round(mid * SKY_OF_MID);
+    var layer = makeCanvas(canvas, W, sh), lg = layer.getContext("2d");
+    ellipseLayer(lg, W, sh, 0, 0.58, 0.98, 0.86, sky.mesh[0], 0.16, 0.80);
+    ellipseLayer(lg, W, sh, 0.64, 0.48, 0.50, 0.50, sky.mesh[2], 0, 0.74);
+    ellipseLayer(lg, W, sh, 1, 0, 0.74, 0.80, sky.mesh[1], 0.14, 0.78);
+    var fade = lg.createLinearGradient(0, 0, 0, sh);
+    fade.addColorStop(0.5, rgba(sky.base, 0));
+    fade.addColorStop(0.96, rgba(sky.base, 1));
+    lg.fillStyle = fade;
+    lg.fillRect(0, 0, W, sh);
+    g.globalAlpha = sky.opacity;
+    g.drawImage(layer, 0, 0);
+    g.globalAlpha = 1;
 
     var coin = makeCanvas(canvas, 8, 8);
     var meta = draw(coin, payload, Object.assign({}, opts, {
       size: coinSize, pixelRatio: 1, minModulePx: Math.max(opts.minModulePx, 8),
     }));
-    g.drawImage(coin, pad, pad, coinSize, coinSize);
 
-    var hsl = rgb2hsl(base), soft = null;
-    for (var l = Math.max(hsl[2], 0.62); l <= 0.94; l += 0.02) {
-      var cand = hsl2rgb([hsl[0], Math.min(hsl[1], 0.82), l]);
-      if (contrast(cand, [20, 18, 31]) >= 4.5) { soft = cand; break; }
-    }
-    g.fillStyle = rgb2hex(soft || [232, 236, 245]);
-    g.font = "700 " + Math.round(W * 0.062) + "px " + FONT;
-    g.textAlign = "center";
-    g.textBaseline = "middle";
-    g.fillText(String(opts.label || ""), W / 2, pad + coinSize + titleH * 0.44);
+    /* The coin's shadow on the page, `drop-shadow(0 3px 4px rgba(0,0,0,.55)) drop-shadow(0 16px
+     * 32px rgba(0,0,0,.45))` on a coin 358 CSS pixels across, scaled to this one. Two shadows in
+     * a row, as the filter chains them: the second falls from the coin and the first together.
+     * A canvas shadow's blur is the CSS blur radius, both being twice the deviation. */
+    var k = coinSize / 358;
+    var lift = makeCanvas(canvas, W, H), fg = lift.getContext("2d");
+    fg.shadowColor = "rgba(0,0,0,0.55)";
+    fg.shadowOffsetY = 3 * k;
+    fg.shadowBlur = 4 * k;
+    fg.drawImage(coin, pad, mid - coinSize / 2, coinSize, coinSize);
+    g.save();
+    g.shadowColor = "rgba(0,0,0,0.45)";
+    g.shadowOffsetY = 16 * k;
+    g.shadowBlur = 32 * k;
+    g.drawImage(lift, 0, 0);
+    g.restore();
+    // Three working canvases of up to 8 MB each: given back now, not when the collector gets to
+    // them (iOS counts every canvas against one budget for the page).
+    layer.width = layer.height = lift.width = lift.height = coin.width = coin.height = 0;
 
     return Object.assign({}, meta, { cardWidth: W, cardHeight: H });
   }

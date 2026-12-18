@@ -928,9 +928,12 @@
    * permission, which presents as the share sheet simply never appearing. toDataURL is slower
    * but synchronous, so the file exists before share is called and the gesture is still live. */
   function cardOf(a) {
-    if (cards[a.key]) return cards[a.key];
+    /* THE CARD IS THE SCREEN (his word of 18 Dec 2026): drawn on the sky the page shows now. The
+     * mood follows the hour, so a card kept from another minute of a turn is drawn again. */
+    var sky = skyNow(), sig = sky ? JSON.stringify(sky) : "";
+    if (cards[a.key] && cards[a.key].sky === sig) return cards[a.key];
     var cv = document.createElement("canvas");
-    self.QRArt.drawCard(cv, a.payload, artFor(a, { plain: false }));
+    self.QRArt.drawCard(cv, a.payload, artFor(a, { plain: false, sky: sky || undefined }));
     var url = cv.toDataURL("image/png");
     var bin = atob(url.slice(url.indexOf(",") + 1));
     var buf = new Uint8Array(bin.length);
@@ -939,8 +942,55 @@
     var name = "duitnow-" + a.key + ".png";
     var file = null;
     try { file = new File([blob], name, { type: "image/png" }); } catch (e) { /* older browsers */ }
-    cards[a.key] = { blob: blob, file: file, name: name };
+    cards[a.key] = { blob: blob, file: file, name: name, sky: sig };
     return cards[a.key];
+  }
+
+  /* The sky as the page paints it this minute: Ambient's base and three mesh stops, read from
+   * the tokens hour.js drives, and the .sky's own opacity. A registered colour computes to rgb(),
+   * color(srgb ...) for a mix in sRGB, or oklab(...) for a mix in OKLab; each is turned into
+   * [r, g, b] here, so the renderer never reads a page. Anything unread gives null, and the card
+   * takes the mood the page is written in. */
+  function skyNow() {
+    try {
+      var cs = getComputedStyle(document.documentElement);
+      var base = colourOf(cs.getPropertyValue("--amb-base"));
+      var mesh = ["--amb-mesh-1", "--amb-mesh-2", "--amb-mesh-3"].map(function (n) { return colourOf(cs.getPropertyValue(n)); });
+      if (!base || mesh.some(function (c) { return !c; })) return null;
+      var el = document.querySelector(".sky"), op = el ? parseFloat(getComputedStyle(el).opacity) : NaN;
+      return { base: base, mesh: mesh, opacity: isFinite(op) ? op : 0.6 };
+    } catch (e) { return null; }
+  }
+
+  var NUM = "([-+]?[\\d.]+(?:e[-+]?\\d+)?%?)";
+  var RE_RGB = new RegExp("^rgba?\\(\\s*" + NUM + "[\\s,]+" + NUM + "[\\s,]+" + NUM, "i");
+  var RE_SRGB = new RegExp("^color\\(\\s*srgb\\s+" + NUM + "\\s+" + NUM + "\\s+" + NUM, "i");
+  var RE_LAB = new RegExp("^ok(lab|lch)\\(\\s*" + NUM + "\\s+" + NUM + "\\s+" + NUM, "i");
+
+  function colourOf(s) {
+    s = String(s || "").trim();
+    var m, n = function (v, whole) { return /%$/.test(v) ? parseFloat(v) / 100 * whole : parseFloat(v); };
+    var byte = function (v) { return Math.max(0, Math.min(255, Math.round(v))); };
+    if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(s)) return self.QRArt.colour.hex2rgb(s);
+    if ((m = RE_RGB.exec(s))) return [n(m[1], 255), n(m[2], 255), n(m[3], 255)].map(byte);
+    if ((m = RE_SRGB.exec(s))) return [n(m[1], 1), n(m[2], 1), n(m[3], 1)].map(function (v) { return byte(v * 255); });
+    if ((m = RE_LAB.exec(s))) {
+      var L = n(m[2], 1), A = n(m[3], 0.4), B = n(m[4], 0.4);
+      if (m[1].toLowerCase() === "lch") {   // oklch: chroma and hue in degrees
+        var C = n(m[3], 0.4), h = parseFloat(m[4]) * Math.PI / 180;
+        A = C * Math.cos(h); B = C * Math.sin(h);
+      }
+      var l = Math.pow(L + 0.3963377774 * A + 0.2158037573 * B, 3);
+      var k = Math.pow(L - 0.1055613458 * A - 0.0638541728 * B, 3);
+      var q = Math.pow(L - 0.0894841775 * A - 1.2914855480 * B, 3);
+      var gam = function (x) { return 255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055); };
+      return [
+        4.0767416621 * l - 3.3077115913 * k + 0.2309699292 * q,
+        -1.2684380046 * l + 2.6097574011 * k - 0.3413193965 * q,
+        -0.0041960863 * l - 0.7034186147 * k + 1.7076147010 * q
+      ].map(function (v) { return byte(gam(Math.max(0, Math.min(1, v)))); });
+    }
+    return null;
   }
 
   function download(card) {
