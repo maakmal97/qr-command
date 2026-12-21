@@ -2573,7 +2573,21 @@ async function runApp(opts) {
 {
   const css = read(path.join(PUB, "app.css")).replace(/\/\*[\s\S]*?\*\//g, "");
   const weight = (sel) => { const m = new RegExp("(^|\\})\\s*" + sel.replace(".", "\\.") + "\\s*\\{([^}]*)\\}").exec(css); const f = m && /font-weight:\s*(\d+)/.exec(m[2]); return f ? +f[1] : 0; };
-  ok("the eyebrow and the plate's labels weigh 600", weight(".atitle") === 600 && weight(".plabel") === 600, weight(".atitle") + " and " + weight(".plabel"));
+  /* Re-aimed 21 Dec 2026 (his pick "Build this look"): the list's title is no eyebrow now. It is
+   * the screen's large title at 700, in sentence case; the plate's labels stay eyebrows at 600. */
+  ok("the plate's labels weigh 600 and the list's title 700", weight(".atitle") === 700 && weight(".plabel") === 600, weight(".atitle") + " and " + weight(".plabel"));
+  const rule = (sel) => { const m = new RegExp("(^|\\})\\s*" + sel.replace(/[.\[\]()~:"=]/g, "\\$&") + "\\s*\\{([^}]*)\\}").exec(css); return m ? m[2] : ""; };
+  /* THE PHONE LOOK (21 Dec 2026): a large title at the start, the accounts as rows on one card,
+   * and plain sentences, never caps, for the title and the status line. */
+  ok("the list's title is Ambient's large size, in sentence case", /font-size:var\(--amb-text-large\)/.test(rule(".atitle")) && !/text-transform|letter-spacing/.test(rule(".atitle")), rule(".atitle"));
+  ok("the status line is a plain sentence, never caps", rule(".say") !== "" && !/text-transform|letter-spacing/.test(rule(".say")), rule(".say"));
+  ok("the rows stand together: no gap between them", /gap:0;/.test(rule(".grid")) && /grid-auto-rows:72px/.test(rule(".grid")), rule(".grid"));
+  ok("a row has no edge or corners of its own, only a hairline over it", /border:0;/.test(rule(".tile")) && /border-top:1px solid var\(--amb-line\)/.test(rule(".tile")) && /border-radius:0;/.test(rule(".tile")) && /background-color:var\(--amb-surface\)/.test(rule(".tile")), rule(".tile"));
+  const first = rule(".tile:not(.tile:not([hidden]) ~ .tile)"), last = rule(".tile:not(:has(~ .tile:not([hidden])))");
+  ok("the first row shown takes the card's top corners and draws no hairline", /border-top-color:transparent/.test(first) && /border-top-left-radius:var\(--r\)/.test(first) && /border-top-right-radius:var\(--r\)/.test(first), first);
+  ok("the account on screen has its own mark, and hover only where a pointer hovers", /box-shadow:inset 3px 0 0 var\(--amb-accent\)/.test(rule(".tile[aria-current=\"true\"]")) && /@media \(hover:hover\)\{\s*\.tile:hover\{/.test(css) && !/(^|\})\s*\.tile:hover\s*,/.test(css), rule(".tile[aria-current=\"true\"]"));
+  ok("the list's head wraps, so a large title never runs under Sign in", /flex-wrap:wrap/.test(rule(".ahead")), rule(".ahead"));
+  ok("the last row shown takes the card's foot corners", /border-bottom-left-radius:var\(--r\)/.test(last) && /border-bottom-right-radius:var\(--r\)/.test(last), last);
 }
 
 /* AMBIENT, DARK ONLY, THE MOOD BY THE HOUR (his word, 17 Nov 2026). Since Ambient 0.7.52 (05 Dec
@@ -2720,6 +2734,7 @@ async function runApp(opts) {
     "button.prow:hover .pvalue|color": "surface (the plate): accent as text on a surface",
     "button.prow:focus-visible|outline": "surface (the plate, inside its padding): a mark on a surface",
     ".handle:focus-visible|outline": "surface (an admin row; the ring is inset): a mark on a surface",
+    ".tile[aria-current=\"true\"]|box-shadow": "surface (the account on screen; the bar is inset, 21 Dec 2026): a mark on a surface",
     ".pill.save|background": "a fill: on-accent on the accent; the pill stands on the base (Paid, below the sky at every width) or the solid capsule (the admin's save bar)",
     ".pill.save:hover:not(:disabled)|background": "the same fill under a pointer",
   };
