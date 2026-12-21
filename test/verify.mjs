@@ -2585,6 +2585,8 @@ async function runApp(opts) {
   ok("a row has no edge or corners of its own, only a hairline over it", /border:0;/.test(rule(".tile")) && /border-top:1px solid var\(--amb-line\)/.test(rule(".tile")) && /border-radius:0;/.test(rule(".tile")) && /background-color:var\(--amb-surface\)/.test(rule(".tile")), rule(".tile"));
   const first = rule(".tile:not(.tile:not([hidden]) ~ .tile)"), last = rule(".tile:not(:has(~ .tile:not([hidden])))");
   ok("the first row shown takes the card's top corners and draws no hairline", /border-top-color:transparent/.test(first) && /border-top-left-radius:var\(--r\)/.test(first) && /border-top-right-radius:var\(--r\)/.test(first), first);
+  ok("the account on screen has its own mark, and hover only where a pointer hovers", /box-shadow:inset 3px 0 0 var\(--amb-accent\)/.test(rule(".tile[aria-current=\"true\"]")) && /@media \(hover:hover\)\{\s*\.tile:hover\{/.test(css) && !/(^|\})\s*\.tile:hover\s*,/.test(css), rule(".tile[aria-current=\"true\"]"));
+  ok("the list's head wraps, so a large title never runs under Sign in", /flex-wrap:wrap/.test(rule(".ahead")), rule(".ahead"));
   ok("the last row shown takes the card's foot corners", /border-bottom-left-radius:var\(--r\)/.test(last) && /border-bottom-right-radius:var\(--r\)/.test(last), last);
 }
 
@@ -2732,6 +2734,7 @@ async function runApp(opts) {
     "button.prow:hover .pvalue|color": "surface (the plate): accent as text on a surface",
     "button.prow:focus-visible|outline": "surface (the plate, inside its padding): a mark on a surface",
     ".handle:focus-visible|outline": "surface (an admin row; the ring is inset): a mark on a surface",
+    ".tile[aria-current=\"true\"]|box-shadow": "surface (the account on screen; the bar is inset, 21 Dec 2026): a mark on a surface",
     ".pill.save|background": "a fill: on-accent on the accent; the pill stands on the base (Paid, below the sky at every width) or the solid capsule (the admin's save bar)",
     ".pill.save:hover:not(:disabled)|background": "the same fill under a pointer",
   };

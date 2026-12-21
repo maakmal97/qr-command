@@ -922,6 +922,7 @@ body.view-code .codeview{
 .ahead{
   flex:0 0 auto;
   display:flex;align-items:center;justify-content:space-between;gap:10px;
+  flex-wrap:wrap;   /* at 200% text the large title takes its own line, never under Sign in */
   min-height:var(--tap);
 }
 /* The screen's title, large and at the start, in sentence case, as Ambient's lead hero sets one
@@ -1028,7 +1029,13 @@ body.view-code .codeview{
 .tile:not(:has(~ .tile:not([hidden]))){
   border-bottom-left-radius:var(--r);border-bottom-right-radius:var(--r);
 }
-.tile:hover,.tile[aria-current="true"]{background-image:linear-gradient(var(--amb-hover),var(--amb-hover));}
+/* Hover only where a pointer hovers, or a tap on a phone leaves a row looking chosen. The
+ * account on screen (the 960px split) has its own mark: a 3px bar in the accent at its start,
+ * since a fill alone stood about 1.2:1 from its neighbours (review M1, 21 Dec 2026). */
+@media (hover:hover){
+  .tile:hover{background-image:linear-gradient(var(--amb-hover),var(--amb-hover));}
+}
+.tile[aria-current="true"]{box-shadow:inset 3px 0 0 var(--amb-accent);}
 .tile:focus-visible{outline:2px solid var(--amb-ink);outline-offset:-2px;}
 /* The miniature: the SAME coin the code view shows, drawn small. --thumb must match THUMB in
  * app.js. The shadow is cast from the alpha, so it follows the scallops. ROUND while it is a
@@ -1337,6 +1344,10 @@ body.view-code .bar{animation:bar-in 240ms var(--ease) 30ms backwards;}
 @media (forced-colors:active){
   .sky{display:none;}
   .tile,.pill,.back,.railbtn,.signin{border-color:CanvasText;}
+  /* The rows' card keeps an outline of its own where colours are forced: a row draws only a
+   * hairline over it, so the card's edge is the grid's (review L1, 21 Dec 2026). */
+  .grid{outline:1px solid CanvasText;outline-offset:-1px;border-radius:var(--r);}
+  .tile[aria-current="true"]{box-shadow:inset 3px 0 0 Highlight;}
   .coinbtn{box-shadow:none;border:1px solid CanvasText;}
 }
 
