@@ -33,8 +33,8 @@
 :where(.amb code:not(.amb-mesh *, .amb-slide__head *, .amb-slide--break *)) { color: var(--amb-ink-2); }
 /* and each control states its own face and colour too, so an app's bare `button { ... }`, loaded
    before this file or after it, cannot reach in and change them */
-.amb-pill, .amb-circle, .amb-chip, .amb-more, .amb-segment__opt, .amb-plate__row, .amb-input, .amb-tab, .amb-action, .amb-handle, .amb-row, .amb-row__main { font-family: inherit; }
-.amb-chip, .amb-more, .amb-plate__row, .amb-input { color: inherit; }
+.amb-pill, .amb-circle, .amb-chip, .amb-more, .amb-segment__opt, .amb-plate__row, .amb-input, .amb-tab, .amb-action, .amb-handle, .amb-row, .amb-row__main, .amb-msg__text { font-family: inherit; }
+.amb-chip, .amb-more, .amb-plate__row, .amb-input, .amb-msg__text { color: inherit; }
 .amb [hidden] { display: none !important; }
 /* a part of the page given its own mood or theme takes that mood's ink with it */
 :where(.amb) [data-mood], :where(.amb) [data-theme] { color: var(--amb-ink); }
@@ -169,6 +169,27 @@
 /* 0.7.32, the owner's answers of 22 Nov 2026: a place's title alone, a step under the safe area, with no room kept above it
    for an app bar's circles. What the place says stands under its head (amb-head), never in this hero */
 .amb-hero--title { padding-top: calc(var(--amb-safe-top) + var(--amb-space-4)); padding-bottom: var(--amb-space-4); }
+/* 0.7.66, the owner's pick of 21 Dec 2026 ("Build this look"): a place's title large and at the start, as the best-known apps set theirs,
+   with one line over it that says the state in words (a kicker). */
+.amb-hero--lead { align-items: flex-start; min-height: 0; padding-top: calc(var(--amb-safe-top) + var(--amb-space-7)); padding-bottom: var(--amb-space-5); padding-inline: var(--amb-space-4); text-align: start; }
+.amb-hero--lead > .amb-hero__title { margin-top: var(--amb-space-1); font-size: var(--amb-text-large); line-height: 1.1; }
+.amb-hero__kicker { margin: 0; font-size: var(--amb-text-footnote); font-weight: 600; }
+/* 0.7.69, the owner's pick of 21 Dec 2026 ("Slim it, keep every control"): the kicker's one control, the state that opens where it is set
+   (Open to 22:00). Words in the ink, underlined, last in the kicker; a 44px tap that keeps the kicker's own line (the margin gives back
+   what the tap adds), so the hero is no taller for it; it stands over the title under it, so the whole tap is its own.
+   It states its face, spacing and case, so an app's bare button rule moves nothing (the review's M1). */
+.amb-hero__act { -webkit-appearance: none; appearance: none; position: relative; z-index: 1; display: inline-flex; align-items: center; min-width: var(--amb-tap); min-height: var(--amb-tap); margin-block: calc((1lh - var(--amb-tap)) / 2); padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: start; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; touch-action: manipulation; }
+/* its ring is drawn inside the tap, clear of the title's capitals under it (the review's M2) */
+.amb-hero__act:focus-visible { outline-offset: -4px; }
+/* the one figure a screen leads with: what it is, the figure, one line on it, then one or two actions (the first the way forward) */
+.amb-lede { display: grid; margin: 0 var(--amb-space-4); }
+.amb-lede__label { margin: 0; font-size: var(--amb-text-footnote); font-weight: 600; color: var(--amb-ink-2); }
+.amb-lede__figure { margin: 2px 0 0; font-size: clamp(var(--amb-text-title1), 10cqi, var(--amb-text-display)); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.amb-lede__line { margin: var(--amb-space-1) 0 0; font-size: var(--amb-text-subhead); line-height: 1.4; color: var(--amb-ink-2); }
+.amb-lede__acts { display: flex; flex-wrap: wrap; gap: var(--amb-space-2); margin-top: var(--amb-space-4); }
+.amb-lede__acts > .amb-pill:first-child { flex: 1 1 auto; max-width: 22rem; }
+/* in a stack the lede takes the stack's own edge, as a list does */
+.amb-stack > .amb-lede { margin-inline: 0; }
 .amb-cluster { display: flex; align-items: center; justify-content: center; gap: var(--amb-space-5); margin-top: var(--amb-space-5); }
 .amb-glyph { display: grid; place-items: center; width: 72px; height: 72px; border: 1px solid var(--amb-rim); border-radius: 50%; background: var(--amb-solid-circle); }
 .amb-glyph > .amb-icon { width: 32px; height: 32px; }
@@ -286,6 +307,8 @@
   line-height: 1.2;
   letter-spacing: -0.01em;
 }
+/* 0.7.66: a quiet head over a list on a card, small and in the second ink, so the rows carry the screen */
+.amb-section--quiet { padding-top: var(--amb-space-5); padding-inline: var(--amb-space-4); font-size: var(--amb-text-footnote); font-weight: 600; letter-spacing: 0; color: var(--amb-ink-2); }
 .amb-section__note { font-size: var(--amb-text-footnote); font-weight: 500; letter-spacing: 0; color: var(--amb-ink-2); }
 
 /* ---- List and row: thumb, two lines, what trails, an indented hairline ---- */
@@ -338,6 +361,15 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
 .amb-row--meter:not(:has(> .amb-thumb)) > .amb-meter { grid-column: 1 / -1; }
 .amb-row--meter:not(:has(> .amb-thumb))::after { left: 0; }
 .amb-row__trail { flex: none; display: flex; align-items: center; gap: var(--amb-space-2); }
+/* 0.7.66, the owner's pick of 21 Dec 2026 ("Build this look", after his words "clean, uncluttered, neat and intuitive"): a list on a card.
+   The rows stand on one surface with rounded corners, a gap in from its edge, so a screen is a few plain groups and never a card in a card */
+.amb-list--card { padding: 0 var(--amb-space-4); border-radius: var(--amb-radius-lg); background: var(--amb-surface); }
+.amb-list--card .amb-row:not(.amb-row--meter) { min-height: 64px; }
+/* 0.7.67: a row with no thumb on a card draws its hairline from its words' edge, not from where a thumb would end */
+.amb-list--card .amb-row:not(:has(> .amb-thumb))::after { left: 0; }
+@media (forced-colors: active) { .amb-list--card { border: 1px solid CanvasText; } .amb-row__more { color: CanvasText; } }
+/* the mark that a row opens something: a chevron, last in the row, in the third ink */
+.amb-row__more { width: 16px; height: 16px; margin-left: auto; color: var(--amb-ink-3); transform: rotate(-90deg); }
 .amb-row__amount { font-size: var(--amb-text-subhead); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* the row on screen in the pane beside the list */
 .amb-row[aria-current="true"] { width: calc(100% + 16px); margin-inline: -8px; padding-inline: 8px; border-radius: var(--amb-radius-md); background: var(--amb-well); }
@@ -454,7 +486,8 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
 .amb-lead { margin: 0; padding-inline: var(--amb-space-4); font-size: var(--amb-text-body); font-weight: 500; line-height: 1.35; color: var(--amb-ink); text-wrap: pretty; }
 /* the status: what is true on every place, at one place on every place. Whether it is live, the time, the state it is in
    and any flag, each a dot and a word, then at its end the place's indicators (amb-status__end). One line, never wrapping:
-   the state's label gives way first, ending in an ellipsis, and the time never does */
+   a line of words beside the state (who is signed in) gives way first, then the state's label, each ending in an ellipsis,
+   and the time never does */
 .amb-status { display: flex; align-items: center; gap: var(--amb-space-2); min-width: 0; font-size: var(--amb-text-footnote); color: var(--amb-ink-2); white-space: nowrap; }
 /* the live mark, the state and a flag are a dot and a word on the ground, never a chip: Live says itself on every phone */
 .amb-status__live, .amb-status__flag { display: inline-flex; flex: none; align-items: center; gap: 6px; font-weight: 600; color: var(--amb-ink); }
@@ -471,10 +504,15 @@ button.amb-status__state:hover { background: var(--amb-well); }
 .amb-status__state--warn > .amb-chip__dot { background: var(--amb-warn); }
 .amb-status__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .amb-status__time { flex: none; min-width: 5ch; overflow: hidden; text-overflow: ellipsis; font-weight: 500; font-variant-numeric: tabular-nums; }
-/* a line of the status that is not a time (who is signed in): it gives way first too, ending in an ellipsis */
 .amb-status:not(:has(> :not([hidden]))) { display: none; }   /* a row with nothing to say takes no room (0.7.33) */
+/* a line of the status that is not a time (who is signed in, or the Desk's date and version): it gives way, ending in an ellipsis */
 .amb-status__text > .amb-icon { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; }
 .amb-status__text { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* 0.7.64: beside a state, the line asks for no room of its own and takes what the state, the time and the end leave, so it gives
+   way whole before the state's label is cut by a pixel (Salt Counter's Closed was cut to "Clos..." beside "opens 21 Dec 2026, 00:00"
+   and a username on a 412px phone, since the two shrank together). It still fills that room, so the end stands where it did; where
+   the state, the time and the end alone do not fit, the label gives way as before. A status with no state (the Desk's) is as it was */
+.amb-status:has(> .amb-status__state) > .amb-status__text { flex: 1 1 0%; }
 .amb-status__end { display: flex; flex: none; align-items: center; gap: var(--amb-space-2); margin-left: auto; }
 .amb-status__end > .amb-pill { min-width: var(--amb-tap); min-height: var(--amb-tap); padding-inline: var(--amb-space-3); font-size: var(--amb-text-footnote); }
 /* a word of the status a narrow screen does without (when the state next changes, a flag's word, an indicator's once its tick or count
@@ -658,6 +696,30 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-search { position: relative; }
 .amb-search > .amb-icon { position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--amb-ink-2); pointer-events: none; }
 .amb-search > .amb-input { padding-left: 46px; border-radius: var(--amb-radius-pill); }
+/* ---- A date with a step and Today (0.7.58, G25, Salt Desk's dateIn). A date is mostly today or yesterday, so a day either way
+   and Today are taps inside the field's right edge; a native date field under them keeps its own picker and its own keys.
+   Each control is the field's height and 44px or more wide, after a hairline; the field's own words stop short of them. ---- */
+.amb-date { position: relative; display: block; width: 100%; min-width: 0; container: amb-date / inline-size; }
+.amb-date > .amb-input { padding-right: calc(var(--amb-tap) * 2 + 4rem + 2px); }
+.amb-date__acts { position: absolute; top: 1px; right: 1px; bottom: 1px; display: flex; align-items: stretch; }
+:where(.amb-date__acts) > button { -webkit-appearance: none; appearance: none; margin: 0; padding: 0; border: 0; border-left: 1px solid var(--amb-line-field); background: none; color: var(--amb-accent); font: inherit; cursor: pointer; touch-action: manipulation; }
+.amb-date__step { display: grid; place-items: center; min-width: var(--amb-tap); min-height: var(--amb-tap); }
+.amb-date__step[data-amb-day="-1"] > .amb-icon { transform: rotate(90deg); }
+.amb-date__step[data-amb-day="1"] > .amb-icon { transform: rotate(-90deg); }
+.amb-date__today { min-width: 4rem; min-height: var(--amb-tap); padding: 0 var(--amb-space-3); border-radius: 0 var(--amb-radius-md) var(--amb-radius-md) 0; font-size: var(--amb-text-footnote); font-weight: 600; }
+.amb-date__acts > button:focus-visible { outline: 2px solid var(--amb-accent); outline-offset: -3px; }
+@media (hover: hover) { :where(.amb-date__acts) > button:hover { background: var(--amb-hover); color: var(--amb-ink); } }
+.amb-date__acts > button:disabled { opacity: .45; cursor: not-allowed; }
+/* where the field is too narrow to hold its words and the three controls (a row of fields, a pair of dates on a phone), the controls
+   stand in a row of their own under it, each its share, the field whole */
+@container amb-date (max-width: 19rem) {
+  .amb-date > .amb-input { padding-right: 14px; }
+  .amb-date__acts { position: static; display: flex; gap: var(--amb-space-2); margin-top: var(--amb-space-2); }
+  :where(.amb-date__acts) > button { flex: 1 1 0; border: 1px solid var(--amb-line-field); border-radius: var(--amb-radius-md); background: var(--amb-well); }
+  .amb-date__today { border-radius: var(--amb-radius-md); }
+}
+@media (forced-colors: active) { :where(.amb-date__acts) > button { border-color: CanvasText; color: ButtonText; } }
+
 .amb-form { display: grid; gap: var(--amb-space-3); width: min(100%, 400px); margin-inline: auto; padding: 0 var(--amb-space-4); }
 /* 0.7.42 (G21): a row of two to four fields that set one result together, and one quiet Reset. The fields share a line where 12rem each
    fits and wrap where not (one column where two do not fit, and never wider than the row: a track's least is 12rem or the row, whichever is
@@ -782,6 +844,10 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-table tbody th, .amb-table tfoot th { padding: var(--amb-cell-y, 10px) var(--amb-space-3) var(--amb-cell-y, 10px) 0; border-bottom: 1px solid var(--amb-line); font-size: inherit; font-weight: 600; letter-spacing: 0; text-transform: none; color: inherit; vertical-align: top; }
 .amb-table tfoot th, .amb-table tfoot td { border-top: 2px solid var(--amb-line-field); border-bottom: 0; font-weight: 700; }
 .amb-table__sub { display: block; font-size: var(--amb-text-footnote); font-weight: 500; line-height: 1.35; white-space: normal; }
+/* 0.7.58, G26 (Salt Desk's second lines under a line's name): under a row's heading the second line is what qualifies the name
+   (a lot's day with its supplier and rate), so it reads quieter than the name, in the second ink and the text's own weight */
+.amb-table th[scope="row"] > .amb-table__sub { font-weight: 400; }
+:where(.amb-table th[scope="row"] > .amb-table__sub) { color: var(--amb-ink-2); }   /* weightless, so a tone written on it (amb-neg) still wins */
 /* 0.7.49: a figure keeps to one line in every table, a total in the foot too, with its code where a cell writes one (RM 123,456.00). Only a
    figures table held it before, and where an app's columns ran short "RM" broke from its sum. A second line under a figure (amb-table__sub,
    above) still wraps, and where the table stacks its label still wraps in its own 7.5rem */
@@ -1680,8 +1746,11 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-journal__text { margin: 0; font-size: var(--amb-text-subhead); line-height: 1.45; }
 .amb-journal__by { font-size: var(--amb-text-caption); color: var(--amb-ink-2); }
 /* a thread: a conversation about one record. Theirs on the left in a well, mine on the right in
-   the accent; under each line who and when, and of mine where it is: sending, sent or not sent.
-   Never whether it was read. */
+   the accent; under each line who and when, and of mine where it is: sending, sent, seen or not sent. Since 0.7.60 it
+   may say its days, a line may answer another (its quote, first in its words) and a line's words may be a button that
+   opens its acts under it. Since 0.7.61 (Salt's chat, the owner's "Accept all four" of 19 Dec 2026: seen ticks both ways)
+   a line of mine may say Seen, in the accent beside two ticks, and Sent beside one; a line may carry the reactions to it
+   under its meta, and its acts may open with a row of reactions to choose from and end with a danger pill (Delete). */
 .amb-thread { display: flex; flex-direction: column; gap: var(--amb-space-3); max-width: 36rem; margin: 0; padding: 0; list-style: none; }
 .amb-msg { display: grid; justify-items: start; gap: 4px; max-width: min(85%, 32rem); }
 .amb-msg--mine { align-self: flex-end; justify-items: end; }
@@ -1689,11 +1758,189 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-msg--mine > .amb-msg__text { border-color: transparent; border-radius: var(--amb-radius-lg) var(--amb-radius-lg) var(--amb-radius-thumb) var(--amb-radius-lg); background: var(--amb-accent); color: var(--amb-on-accent); }
 .amb-msg__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--amb-space-2); margin: 0; font-size: var(--amb-text-caption); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--amb-ink-2); }
 .amb-msg--mine > .amb-msg__meta { justify-content: flex-end; }
-.amb-msg__state { font-weight: 700; }
+.amb-msg__state { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; }
+/* 0.7.61: the ticks stand before the word, never alone (a state is a word); Seen is the accent, word and ticks */
+/* the ticks are 16px beside the caption's 12px and grow with the text as the word does (the review of 0.7.61, L3) */
+.amb-msg__state > .amb-icon { width: max(16px, 1.3333em); height: max(16px, 1.3333em); stroke-width: 2.4; }
+.amb-msg__state.is-seen { color: var(--amb-accent); }
 .amb-msg.is-error .amb-msg__state { color: var(--amb-neg); }
 .amb-msg--mine.is-error > .amb-msg__text { border-color: var(--amb-neg); background: var(--amb-well); color: var(--amb-ink); }
-.amb-compose { display: flex; align-items: flex-end; gap: var(--amb-space-2); max-width: 36rem; }
-.amb-compose > .amb-input { flex: 1 1 auto; min-width: 0; min-height: var(--amb-pill-h); padding-block: 13px; border-radius: var(--amb-radius-lg); }
+.amb-compose { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--amb-space-2); max-width: 36rem; }
+/* the field's basis is nought, so it takes the room the Send leaves and the two never part when the box wraps for its reply line */
+.amb-compose > .amb-input { flex: 1 1 0; min-width: 0; min-height: var(--amb-pill-h); padding-block: 13px; border-radius: var(--amb-radius-lg); }
+/* 0.7.60: a day in a thread, a word between the lines (Today, Yesterday, 12 Nov 2026), never a chip */
+.amb-thread__day { align-self: center; padding: 2px var(--amb-space-3); font-size: var(--amb-text-caption); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--amb-ink-2); }
+/* a line that answers another carries a quote of it, first in its words: who said it, then their words on one line, cut
+   with an ellipsis, behind a bar. In my line the ground is the accent, which has one ink: the quote takes it, bar and all */
+.amb-msg__quote { display: grid; margin-bottom: 6px; padding-inline-start: var(--amb-space-2); border-inline-start: 2px solid var(--amb-accent); font-size: var(--amb-text-footnote); line-height: 1.35; }
+.amb-msg__quote-who { font-weight: 600; }
+.amb-msg__quote-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--amb-ink-2); }
+.amb-msg--mine .amb-msg__quote { border-inline-start-color: currentColor; }
+.amb-msg--mine .amb-msg__quote-text { color: inherit; }
+/* a line whose words open its acts: the words are a button (ambient.js turns aria-expanded and the acts' hidden), a tap
+   wide and high at the least, and its acts stand under the line at its own side. What a paragraph line draws by itself and a
+   button does not (its display, its letters) is stated here at a class and a type, so an app's bare `button { ... }` loses to it */
+:where(button.amb-msg__text) { -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: manipulation; }
+button.amb-msg__text { display: block; min-width: var(--amb-tap); min-height: var(--amb-tap); font-weight: inherit; letter-spacing: inherit; text-transform: inherit; text-align: start; }
+/* 0.7.68: a line's acts are a menu (amb-menu, below) that floats over the thread from the line, under it or, where the room under it is
+   short, over it (data-amb-up, ambient.js), at the line's own side: nothing under the line moves as it opens, and nothing stands between
+   the thread and its box. The line is the menu's place (position: relative), never its stacking context, so the menu stands over the
+   lines after it */
+.amb-msg { position: relative; }
+.amb-msg--mine > .amb-msg__acts { inset-inline-start: auto; inset-inline-end: 0; }
+/* 0.7.61: the reactions to a line, under its meta at its own side: one or two chips, an emoji each and who in words a reader
+   hears; nothing in them acts (a reaction is chosen in the line's acts) */
+.amb-msg__rx { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
+.amb-msg__rx > .amb-chip { font-size: var(--amb-text-subhead); line-height: 1; }
+/* a row of reactions to choose from, first in a line's acts and a row of its own: each a tap wide and high, and twice its emoji
+   where the text is larger (an emoji's own box is taller than its size, and at 200% it ran into the circle under it), the emoji in
+   the device's own face; the one chosen stands on the well inside a 2px ring in the accent */
+/* 0.7.68: in the menu the row is its first line, the circles edge to edge across it (six are 264px, so the menu holds them in one line at 320) */
+.amb-react { display: flex; flex-wrap: wrap; justify-content: space-between; padding-bottom: var(--amb-space-1); border-bottom: 1px solid var(--amb-line); margin-bottom: 2px; }
+.amb-react__opt { display: grid; place-items: center; box-sizing: border-box; width: max(var(--amb-tap), 2em); height: max(var(--amb-tap), 2em); margin: 0; padding: 0; border: 0; border-radius: var(--amb-radius-pill); background: transparent; color: inherit; font: inherit; font-size: var(--amb-text-title2); line-height: 1; cursor: pointer; touch-action: manipulation; -webkit-appearance: none; appearance: none; }
+.amb-react__opt[aria-pressed="true"] { border: 2px solid var(--amb-accent); background: var(--amb-well); }
+/* the focus ring is the ink, so the option the keyboard is on never reads as the one chosen, whose ring is the accent (the review of 0.7.61, M2) */
+.amb-react__opt:focus-visible { outline-color: var(--amb-ink); }
+@media (hover: hover) { .amb-react__opt[aria-pressed="false"]:hover { background: var(--amb-well); } }
+/* the box says what it answers: a line of its own over the field, the words on one line behind a bar, and a circle that
+   takes the reply away */
+.amb-compose__ref { display: flex; flex: 1 0 100%; align-items: center; gap: var(--amb-space-2); min-width: 0; margin: 0; padding-inline-start: var(--amb-space-3); border-inline-start: 2px solid var(--amb-accent); }
+.amb-compose__ref-text { flex: 1 1 auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--amb-text-footnote); color: var(--amb-ink-2); }
+.amb-compose__ref-text > b { font-weight: 600; color: var(--amb-ink); }
+/* 0.7.62 (Salt's chat, step 3: photos from a customer, the owner's pick of 20 Dec 2026): a photo is a line of its own, the
+   picture alone in its words, its own shape, at most 15rem wide and 20rem high (half the window on a phone held wide), each
+   corner the bubble's own less its 4px and its edge, and a picture smaller than the bubble's least width stands in its middle;
+   a photo the page cannot show (sealed until a lock opens, or no longer kept) is its glyph and a word in the line's own ink.
+   Seen large, it is as wide as a sheet's body allows and no taller than 55% of the window, its own shape and its own
+   corners, so a sheet on a phone held wide holds its head and the photo without a scroll. The box may open with a photo ready
+   to send (a small picture first in its reply line) and hold a circle to add one, before the field. The 15rem is the
+   bubble's (the picture, its 4px each side and the bubble's 1px edge), never the picture's own: a share of a box that fits its
+   content is no bound to that box, so a wide photo held only by its own min(100%, 15rem) left its bubble at its fullest width,
+   the picture 240px in 490. Width and height stay auto, so a page's width and height attributes never stretch a photo; a photo
+   takes no room until it has loaded, so a page draws the line once its picture can be shown (a decrypted photo's blob: URL
+   can be). The circle that adds a photo (.amb-compose__add) is a plain circle placed by its markup: a glyph never shrinks, and
+   a box that wraps moves a circle to its own row before it would squeeze one, so it needs no rule here */
+.amb-msg__text:has(> img.amb-msg__pic) { max-width: calc(15rem + 10px); padding: 4px; }
+img.amb-msg__pic { display: block; width: auto; height: auto; max-width: 100%; max-height: min(20rem, 50dvh); margin-inline: auto; border-radius: calc(var(--amb-radius-lg) - 5px) calc(var(--amb-radius-lg) - 5px) calc(var(--amb-radius-lg) - 5px) calc(var(--amb-radius-thumb) - 5px); }
+.amb-msg--mine img.amb-msg__pic { border-radius: calc(var(--amb-radius-lg) - 5px) calc(var(--amb-radius-lg) - 5px) calc(var(--amb-radius-thumb) - 5px) calc(var(--amb-radius-lg) - 5px); }
+.amb-msg__pic--none { display: inline-flex; align-items: center; gap: var(--amb-space-2); }
+.amb-sheet__pic { width: auto; height: auto; max-width: 100%; max-height: 55dvh; margin-inline: auto; border-radius: var(--amb-radius-thumb); }
+.amb-compose__ref-pic { width: var(--amb-tap); height: var(--amb-tap); object-fit: cover; border-radius: var(--amb-radius-thumb); }
+/* 0.7.70 (Salt's chat, step 5: several photos at once). An album is two to ten photos in one line's words: a grid of squares as wide
+   as the bubble's 15rem, two across up to four photos and three across from five, the first cell wide where the count leaves a row
+   short, so every row is full (3 is a wide one and two squares, 5 a wide one and a square then three, 7 a whole row then six). Each
+   cell is cut square from its photo (object-fit: cover) and holds its room before the picture loads, its height worked out from the
+   album's own width as its column's is (the album is a container, so a cell's height is its column's width to the pixel, and a wide
+   first cell, whose aspect-ratio of 2 or 3 left its row a pixel taller than a square, is a square's height too), so an album never
+   moves the lines under it (a photo that never loads keeps its square, by that height);
+   the bubble is as wide as its line lets it up to 15rem and its 10px, never a fixed width, which a line's grid would let run past
+   its room on a phone, and its line takes its whole room (the album is a container, so it lends its line no width of its own: mine,
+   placed at the end, shrank to 120px); the album's outer corners are the bubble's own less its 4px and its edge, cut by the album (overflow:
+   hidden), and a cell the page cannot show is the well with its glyph and a word of eight letters at most in the ink (the ink and a
+   glyph on the well are measured), cut to its square so a word too wide for it never paints over its neighbour. Seen large, a sheet's body may hold the album's photos one under another, each its own shape, the body's own 12px
+   apart. Ready to send, two to ten small pictures stand first in the box's reply line, in a row of their own that wraps where they
+   do not fit, the words and the circle that takes them away on the line under them, the words taking what the circle leaves (a
+   basis of 0: at 200% text their whole width put the circle on a third line) */
+.amb-msg:has(> .amb-msg__text > .amb-msg__pics) { width: 100%; }
+.amb-msg__text:has(> .amb-msg__pics) { width: 100%; max-width: calc(15rem + 10px); padding: 4px; }
+.amb-msg__pics { container-type: inline-size; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; overflow: hidden; border-radius: calc(var(--amb-radius-lg) - 5px) calc(var(--amb-radius-lg) - 5px) calc(var(--amb-radius-lg) - 5px) calc(var(--amb-radius-thumb) - 5px); }
+.amb-msg--mine .amb-msg__pics { border-radius: calc(var(--amb-radius-lg) - 5px) calc(var(--amb-radius-lg) - 5px) calc(var(--amb-radius-thumb) - 5px) calc(var(--amb-radius-lg) - 5px); }
+.amb-msg__pics:has(> :nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.amb-msg__pics > img.amb-msg__pic { width: 100%; height: calc((100cqi - 2px) / 2); max-height: none; object-fit: cover; border-radius: 0; }
+.amb-msg__pics > .amb-msg__pic--none { flex-direction: column; justify-content: center; gap: 4px; height: calc((100cqi - 2px) / 2); padding: 4px; background: var(--amb-well); color: var(--amb-ink); font-size: var(--amb-text-caption); line-height: 1.2; text-align: center; overflow: hidden; }
+.amb-msg__pics:has(> :nth-child(5)) > :is(img.amb-msg__pic, .amb-msg__pic--none) { height: calc((100cqi - 4px) / 3); }
+/* a cell under about five of its words' own size across (three and a half of the album's, which is the body's) gives its glyph up, so the
+   word keeps the room: at 200% text a three-column cell is 67px at 320 and "Gone" broke in two and ran 9px out of it, under its
+   neighbour's glyph (the review of 21 Dec 2026, M1). The album is the container, so the cell's width is read against the album's
+   own font size: three columns of 3.5em and their two gaps are 10.5em, two columns 7em */
+@container (max-width: 10.5em) { .amb-msg__pics:has(> :nth-child(5)) > .amb-msg__pic--none > .amb-icon { display: none; } }
+@container (max-width: 7em) { .amb-msg__pics > .amb-msg__pic--none > .amb-icon { display: none; } }
+@media (forced-colors: active) { .amb-msg__pics > .amb-msg__pic--none { border: 1px solid CanvasText; } }
+.amb-msg__pics:not(:has(> :nth-child(5))) > :first-child:nth-last-child(odd) { grid-column: span 2; }
+.amb-msg__pics:has(> :nth-child(5)) > :first-child:nth-last-child(3n+2) { grid-column: span 2; }
+.amb-msg__pics:has(> :nth-child(5)) > :first-child:nth-last-child(3n+1) { grid-column: span 3; }
+.amb-compose__ref:has(> .amb-compose__ref-pics) { flex-wrap: wrap; }
+.amb-compose__ref:has(> .amb-compose__ref-pics) > .amb-compose__ref-text { flex-basis: 0; }
+.amb-compose__ref-pics { display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: 4px; }
+/* 0.7.65 (Salt's chat, step 5: a sign that someone is typing and a quote that takes you to the line it answers; the owner's "Proceed"
+   of 20 Dec 2026). The typing line stands straight after its thread, at their side: the word Typing in the second ink, and no dots
+   that move (a state is a word, and motion would need a still form under reduced motion). It is a live region the page keeps, empty
+   while nobody types, and it holds its one line's room either way (1.35em is its line), so the box under it never moves as the word
+   comes and goes. A quote that names the line it answers (data-amb-to) takes a tap there: ambient.js brings that line into view and
+   marks it (is-flash) for 1.2 s with the focus ring's own accent, 2px outside its words: colour alone, the accent measured as an edge
+   on every ground a thread stands on */
+.amb-thread__typing { min-height: 1.35em; margin: 0; font-size: var(--amb-text-caption); line-height: 1.35; font-weight: 600; color: var(--amb-ink-2); }
+.amb-msg.is-flash > .amb-msg__text { outline: 2px solid var(--amb-accent); outline-offset: 2px; }
+/* ---- 0.7.68 (Salt's chat, step 5b: the owner's "I do not [want] the pill controls on top of the message box. Think properly on where each
+   controls should be", 20 Dec 2026, and his pick "Build it as planned"): Telegram's places. What a line does opens in a menu over the line;
+   what a whole conversation does stands in its head (a back circle, a line naming where the box answers, a tick and a more circle); and the
+   way down to the newest line is a circle floating over the box's end. Nothing stands between a thread and its box but its typing line.
+
+   A menu (amb-menu): a list of acts a control opens, floating over the page from the control's place (amb-menu-at, or a line of a thread),
+   one row each, a tap high and as wide as the menu, a glyph before its words where it has one, the act that takes something away last and
+   in the neg. A menu of choices presses one (aria-pressed), ticked, as a Filter's menu does. ambient.js opens it under its control, or over
+   it where the room under is short (data-amb-up), moves what scrolls it where neither side holds it, turns it toward its other side where
+   it would leave the screen (data-amb-flip), and shuts it on a choice, a tap elsewhere, Escape or the focus leaving it ---- */
+.amb-menu-at { position: relative; display: inline-flex; max-width: 100%; }
+.amb-menu { position: absolute; z-index: 20; top: calc(100% + var(--amb-space-1)); inset-inline-start: 0; display: grid; gap: 2px; width: max-content; min-width: 12rem; max-width: min(20rem, calc(100cqi - 2 * var(--amb-space-4))); padding: var(--amb-space-1); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-raised); box-shadow: var(--amb-shadow-card); }
+.amb-menu[data-amb-up] { top: auto; bottom: calc(100% + var(--amb-space-1)); }
+.amb-menu[data-amb-flip] { inset-inline-start: auto; inset-inline-end: 0; }
+.amb-msg--mine > .amb-menu[data-amb-flip], .amb-thread__ends .amb-menu[data-amb-flip] { inset-inline-start: 0; }
+.amb-menu__item {
+  -webkit-appearance: none;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: var(--amb-space-3);
+  min-height: var(--amb-tap);
+  margin: 0;
+  padding: 0 var(--amb-space-3);
+  border: 0;
+  border-radius: var(--amb-radius-md);
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--amb-ink);
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--amb-dur-fast) var(--amb-ease-fast);
+}
+.amb-menu__item:hover, .amb-menu__item:focus-visible { background: var(--amb-well); }
+.amb-menu__item > .amb-icon { width: 20px; height: 20px; }
+.amb-menu__item--danger { color: var(--amb-neg); }
+/* a choice: its tick stands at the row's end, drawn while it is pressed */
+.amb-menu__item[aria-pressed] > .amb-icon:last-child { margin-inline-start: auto; visibility: hidden; }
+.amb-menu__item[aria-pressed="true"] { font-weight: 700; }
+.amb-menu__item[aria-pressed="true"] > .amb-icon:last-child { visibility: visible; }
+/* a thread's head: a back circle, who (its title, a line under it, and the line naming where the box answers, which opens a menu of
+   choices), then one to three circles at its end; it stays at the top of what scrolls the thread, on the ground the thread stands on */
+.amb-thread__head { position: sticky; top: var(--amb-head-top, var(--amb-safe-top)); z-index: 3; display: flex; align-items: center; gap: var(--amb-space-2); max-width: 36rem; padding-block: var(--amb-space-2); background: var(--amb-table-ground, var(--amb-base)); }
+.amb-thread__who { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1 1 auto; justify-items: start; }
+.amb-thread__title { margin: 0; overflow: hidden; font-size: var(--amb-text-title3); font-weight: 700; line-height: 1.25; white-space: nowrap; text-overflow: ellipsis; max-width: 100%; }
+.amb-thread__sub { margin: 0; font-size: var(--amb-text-footnote); line-height: 1.35; color: var(--amb-ink-2); }
+.amb-thread__to { -webkit-appearance: none; appearance: none; display: inline-flex; align-items: center; gap: 2px; min-height: var(--amb-tap); max-width: 100%; margin: calc((var(--amb-tap) - 1.35em) / -2) 0; padding: 0; border: 0; background: none; font: inherit; font-size: var(--amb-text-footnote); font-weight: 600; line-height: 1.35; letter-spacing: inherit; text-transform: inherit; color: var(--amb-accent); cursor: pointer; touch-action: manipulation; }
+.amb-thread__to > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.amb-thread__to > .amb-icon { width: 16px; height: 16px; transition: transform var(--amb-dur-fast) var(--amb-ease-fast); }
+.amb-thread__to[aria-expanded="true"] > .amb-icon { transform: rotate(180deg); }
+.amb-thread__ends { display: flex; gap: var(--amb-space-2); }
+.amb-thread__ends .amb-menu { inset-inline-start: auto; inset-inline-end: 0; }
+/* the answer line's menu hangs from the head's start, under the head, not from the line: from the line a long choice ran off a phone (the
+   review's M2) */
+.amb-thread__who > .amb-menu-at { position: static; }
+.amb-thread__who > .amb-menu-at > .amb-menu { max-width: min(20rem, 100%); }
+/* where a screen too short for both brings the head down onto the box under its thread, the box stands over the head, on the same
+   ground, so what writes is never covered */
+.amb-thread__head ~ .amb-compose { z-index: 4; background: var(--amb-table-ground, var(--amb-base)); }
+/* and a head whose menu is open stands over the box, so the menu does (the review's H2: a short thread's box covered its rows) */
+.amb-thread__head:has(.amb-menu:not([hidden])) { z-index: 5; }
+/* the way down to the newest line: a circle over the box's end, floating over the thread, shown by the app while the reader has scrolled
+   up, the count of lines come since on it (hidden from a reader, who hears it in the circle's name) */
+.amb-compose { position: relative; }
+.amb-compose > .amb-thread__jump { position: absolute; bottom: calc(100% + var(--amb-space-3)); inset-inline-end: 0; box-shadow: var(--amb-shadow-card); }
+.amb-thread__jump-n { position: absolute; top: -6px; inset-inline-end: -6px; min-width: max(20px, 1.25em); padding: 0 6px; border-radius: var(--amb-radius-pill); background: var(--amb-accent); color: var(--amb-on-accent); font-size: var(--amb-text-caption); font-weight: 700; line-height: max(20px, 1.25em); font-variant-numeric: tabular-nums; text-align: center; }
 /* a one-time code being entered: one field, the code alone in the mono face and spaced so its
    symbols can be counted. A code pasted with its spaces or hyphens lands whole: ambient.js takes
    them out. */
@@ -1849,6 +2096,12 @@ button.amb-setting:focus-visible, a.amb-setting:focus-visible, .amb-disclose > s
 }
 @media (forced-colors: active) {
   .amb-task, .amb-settings__list, .amb-option, .amb-msg__text { border: 1px solid CanvasText; }
+  .amb-msg__quote, .amb-compose__ref { border-inline-start-color: CanvasText; }
+  .amb-react__opt { border: 1px solid ButtonText; }
+  .amb-react__opt[aria-pressed="true"] { border-color: Highlight; }
+  .amb-msg.is-flash > .amb-msg__text { outline-color: Highlight; }
+  .amb-menu__item[aria-pressed="true"] { outline: 2px solid CanvasText; outline-offset: -2px; }
+  .amb-thread__jump-n { border: 1px solid CanvasText; line-height: max(18px, calc(1.25em - 2px)); }
   .amb-task--neg::before, .amb-task--warn::before, .amb-task--pos::before { background: CanvasText; }
   .amb-option:has(.amb-option__input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
   .amb-option:has(.amb-option__input:checked) > .amb-option__mark { border-color: Highlight; background: Highlight; }
@@ -2469,7 +2722,7 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-segment--wrap { max-width: none; }
   /* 0.7.32: a place head's two rows run the content's width together */
   .amb-head > .amb-segment { max-width: none; }
-  .amb-list { max-width: var(--amb-measure); }
+  .amb-list, .amb-lede { max-width: var(--amb-measure); }
   .amb-drawer { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .amb-tiles { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
 }
@@ -2484,6 +2737,9 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-shell--rail > .amb-screen { --amb-inset-l: calc(var(--amb-rail-w) + var(--amb-dock-inset) + var(--amb-rail-gap) + var(--amb-safe-left)); padding-bottom: calc(var(--amb-space-6) + var(--amb-safe-bottom)); scroll-padding-bottom: 0; }
   .amb-shell--rail > .amb-appbar { left: calc(var(--amb-rail-w) + var(--amb-dock-inset) + var(--amb-rail-gap)); }
   .amb-split { display: grid; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); align-items: start; gap: var(--amb-space-6); }
+  /* 0.7.71: a lede in a split's column. The figure is sized from the shell (10cqi), and from 960px a column is a third of it, so a sum of 12
+     characters broke in two at 48px (Salt Counter's Home, 264px of column at 960 and 330 at 1180): there it is the large size, 34px */
+  .amb-split > .amb-stack .amb-lede__figure { font-size: var(--amb-text-large); }
 }
 
 /* ---- Large text: a shell narrower than twenty of the reader's own ems (a phone from about 125%
@@ -2601,6 +2857,33 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 /* forced colours: a mark's letter is cut out in the thumb's ground, which is Canvas there; an svg's fill is not forced. After the base rule, which has the
    same weight (0.7.56: placed in the forced colours block above it, 0.7.55's line never took effect) */
 @media (forced-colors: active) { .amb-thumb__letter { fill: Canvas; } }
+
+/* An element thumb (0.7.59, the owner's word of 19 Dec 2026, for a thing that comes in kinds of one family, as Salt's rice comes as Black 200 and
+   Jelly 100; redrawn in 0.7.63 by his word of 20 Dec 2026, "the v in pill, with tiny superscript and subscript"): the family's own mark thumb, its
+   shape and its letter drawn exactly as a mark's (amb-thumb__shape, 40px in the 56px thumb, 52px in the 72px one), with the kind's word as a
+   superscript at the top left and its figure as a subscript at the bottom right, the two corners a shape that lies on the diagonal from the bottom
+   left to the top right leaves free. Never words beside it. The word and the figure are 9px in the 56px thumb, the floor's one exception (rule 5,
+   by his "tiny": 12px words do not fit beside a 40px shape), and 12px in the 72px one; both are hidden from a reader, who hears the kind beside
+   the thumb. The word stands 2px inside the ring at its top and 2.5px at its side (2px and 3px in the 72px thumb), the figure 2px and 2.5px, so
+   their ink, faint edges included, keeps a pixel or more clear of the ring's rounded corner and of the shape at any fraction of a pixel the thumb
+   lands on, on the darkest ring (at 1px, Salt's Counter put Black 0.69px from rice's ring), measured with the widest a line may be (White, 2,00,
+   8888); the word is five letters at most and no wider than White by a bold face's letters, and the figure four (the builder holds all three). In the ink on the ring's surface; the kind's hue is the
+   ring's alone. Never 44px or 36px (the builder refuses those). */
+.amb-thumb--element { position: relative; }
+.amb-thumb--element > .amb-thumb__corner, .amb-thumb--element > .amb-thumb__foot { position: absolute; font-size: 9px; line-height: 1; font-weight: 600; letter-spacing: 0; white-space: nowrap; color: var(--amb-ink); }
+.amb-thumb--element > .amb-thumb__corner { top: 2px; left: 2.5px; }
+.amb-thumb--element > .amb-thumb__foot { right: 2.5px; bottom: 2px; }
+.amb-thumb--element.amb-thumb--lg > .amb-thumb__corner, .amb-thumb--element.amb-thumb--lg > .amb-thumb__foot { font-size: 12px; }
+.amb-thumb--element.amb-thumb--lg > .amb-thumb__corner { top: 2px; left: 3px; }
+/* Where an element stands, what stands beside it makes room (the review of 19 Dec 2026). In a list, a group of settings or a table holding one,
+   a 44px thumb takes the default 56px room, its shape too, and a row's hairline starts where the element's row's text does, so every title and
+   figure lines up with the element's. A mini bar holding one grows to 64px, 4px above and below the 56px element, and starts it 12px in, so its
+   square corner stays inside the bar's rounded end; its shell, which reads the same token, keeps the room under it. */
+:is(.amb-list, .amb-settings, .amb-table):has(.amb-thumb--element) .amb-thumb--md { width: var(--amb-thumb); height: var(--amb-thumb); }
+:is(.amb-list, .amb-settings, .amb-table):has(.amb-thumb--element) .amb-thumb--md > .amb-thumb__shape { width: 40px; height: 40px; }
+.amb-list:has(.amb-thumb--element) .amb-row:has(> .amb-thumb--md, > .amb-row__main > .amb-thumb--md) { --amb-hairline-inset: inherit; }
+.amb-shell:has(> .amb-dock > .amb-mini:not([hidden]) > .amb-thumb--element), .amb-mini:has(> .amb-thumb--element) { --amb-mini-h: 64px; }
+.amb-mini:has(> .amb-thumb--element) { padding-left: var(--amb-space-3); }
 
 /* A week of open hours: a row a day, Mon to Sun and then any dated days, each its name, a bar of the day's
    24 hours and the day's hours in words under it. The bar is an inline SVG in hours (viewBox 0 0 24 1), so a
@@ -2799,6 +3082,8 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
   .amb-shell--work .amb-hero--compact { padding-right: var(--amb-bar-room); }
   .amb-shell--work .amb-hero--compact > * { margin: 0; }
   .amb-shell--work .amb-hero--compact > .amb-hero__title { display: flex; align-items: center; min-height: var(--amb-tap); font-size: var(--amb-text-title2); }
+  /* 0.7.69: in the bar's row the status already says the state, so a lead hero's kicker is not drawn there */
+  .amb-shell--work .amb-hero--compact > .amb-hero__kicker { display: none; }
   .amb-shell--work .amb-hero--compact > :is(.amb-hero__title, .amb-hero__sub) { align-self: baseline; }
   .amb-shell--work .amb-hero--compact > .amb-hero__sub { flex: 1 1 0; min-width: 0; font-size: var(--amb-text-subhead); color: var(--amb-ink-2); text-wrap: pretty; }
   .amb-shell--work .amb-hero--compact > .amb-hero__time { margin-left: auto; font-size: var(--amb-text-footnote); color: var(--amb-ink-2); white-space: nowrap; }
@@ -2836,7 +3121,9 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
     .amb-shell--work :is(.amb-screen, .amb-place) > .amb-split:not(.amb-split--panes) > .amb-stack:last-child { padding-right: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-r))); }
     /* 0.7.33: the lifted status keeps the bar's end, which is the panes' edge here */
     .amb-shell--work .amb-head > .amb-status { right: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-r)) + var(--amb-bar-room, 0px)); }
-    .amb-shell--work :is(.amb-screen, .amb-place) > :is(.amb-stack, .amb-list, .amb-tiles, .amb-form, .amb-head, .amb-lead):not(.amb-split) { padding-inline: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-l))) calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-r))); }
+    .amb-shell--work :is(.amb-screen, .amb-place) > :is(.amb-stack, .amb-list, .amb-tiles, .amb-form, .amb-head, .amb-lead, .amb-lede):not(.amb-split) { padding-inline: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-l))) calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-r))); }
+    /* 0.7.67: a lede keeps to that edge by the padding above, so its own margin goes (Salt Admin at 1180: the figure stood 16px in from the title and the card) */
+    .amb-shell--work :is(.amb-screen, .amb-place) > .amb-lede { margin-inline: 0; }
     .amb-shell--work :is(.amb-screen, .amb-place) > .amb-split--panes { grid-template-columns: minmax(280px, min(440px, 40%)) minmax(0, 1fr); }
   }
   /* 0.7.17: one grid for every place of a working shell. A plain split takes the panes' own columns, so a place of two columns and a place of panes share their edges. */
