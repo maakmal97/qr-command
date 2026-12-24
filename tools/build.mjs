@@ -501,8 +501,13 @@ const dataBody =
  * bundle, and any check comparing the id against the shipped files would fail on a deploy that
  * was perfectly correct. Hash what you ship. */
 const lf = (s) => s.replace(/\r\n/g, "\n");
+/* THE VERSION BOTH PAGES SHOW, bottom right: package.json's, the one place it is written. It goes up by hand with a change he can
+ * see, never with a stamp or an account: `npm version minor --no-git-tag-version` for something new, major for a new look or a new
+ * way of working, patch for a repair. */
+const VERSION = "v" + JSON.parse(read(path.join(REPO, "package.json"))).version;
+const said = (s) => s.replace(/__VERSION__/g, VERSION);
 const h = crypto.createHash("sha256");
-for (const [, src] of sources) h.update(lf(read(src)));
+for (const [, src] of sources) h.update(said(lf(read(src))));
 h.update(lf(dataBody));
 const BUILD = h.digest("hex").slice(0, 12);
 
@@ -517,7 +522,7 @@ for (const f of walk(PUB)) if (/\.(html|js|css|json|webmanifest)$/i.test(f)) fs.
 for (const [name, src] of sources) {
   if (name === "sw.js") continue;
   fs.mkdirSync(path.dirname(path.join(PUB, name)), { recursive: true });
-  write(path.join(PUB, name), read(src).replace(/__BUILD__/g, BUILD));
+  write(path.join(PUB, name), said(read(src)).replace(/__BUILD__/g, BUILD));
 }
 write(path.join(PUB, "data.js"), dataBody + 'self.QR_BUILD = "' + BUILD + '";\n');
 /* no face ships (17 Nov 2026): Ambient's type is the device's own, so public/fonts/ is gone */

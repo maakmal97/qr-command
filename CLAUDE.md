@@ -171,6 +171,11 @@ npm run dev       # build, then wrangler dev
 npm run deploy    # build, test, then wrangler deploy; the test is not optional
 ```
 
+**The version.** Every screen shows one quiet number at the bottom right, `v2.0.0` on 24 Dec 2026 (his word of that day). It is
+`package.json`'s and written nowhere else: the build puts it on both pages. Raise it in the commit that ships a change he can see,
+`npm version minor --no-git-tag-version` for something new, `major` for a new look or a new way of working, `patch` for a repair;
+never for a stamp, a docs change or an account.
+
 Things that bite:
 
 - `compatibility_date` must not exceed the installed runtime (current version and ceiling:

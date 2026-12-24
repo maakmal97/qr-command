@@ -1989,6 +1989,19 @@ section("5. The service worker's guards");
 /* ====================================================== 6. the build is coherent */
 
 section("6. One build id, everywhere");
+/* THE VERSION BOTH PAGES SHOW is package.json's, written in by the build and nowhere by hand: three times on the public page
+ * (its screen, its list and its code) and once on the admin, each drawn by a rule that reads the attribute. */
+{
+  const want = "v" + JSON.parse(read(path.join(REPO, "package.json"))).version;
+  const said = (f) => [...read(path.join(PUB, f)).matchAll(/ data-(?:amb-)?version="([^"]*)"/g)].map((m) => m[1]);
+  const pub = said("index.html"), adm = said(path.join("admin", "index.html")), css = read(path.join(PUB, "app.css"));
+  ok("the version is a v and three figures", /^v\d+\.\d+\.\d+$/.test(want), want);
+  ok("the public page's screen, list and code say the one version", pub.length === 3 && pub.every((v) => v === want), JSON.stringify(pub));
+  ok("the admin says it too", adm.length === 1 && adm[0] === want, JSON.stringify(adm));
+  ok("no page keeps a version typed by hand", !/v\d+\.\d+\.\d+/.test(read(path.join(REPO, "src", "app", "index.html")) + read(path.join(REPO, "src", "app", "admin.html"))));
+  ok("each view draws its own", /\.grid::after,\.codeview::after,\.manage::after\{\s*content:attr\(data-version\);/.test(css));
+  ok("a payer's way back stands with no version beside it", /\.codeview:has\(\.goback:not\(\[hidden\]\)\)::after\{content:none;\}/.test(css));
+}
 
 {
   const inHtml = [...indexHtml.matchAll(/\?v=([0-9a-f]{6,})/g)].map((m) => m[1]);
@@ -2581,7 +2594,7 @@ async function runApp(opts) {
    * and plain sentences, never caps, for the title and the status line. */
   ok("the list's title is Ambient's large size, in sentence case", /font-size:var\(--amb-text-large\)/.test(rule(".atitle")) && !/text-transform|letter-spacing/.test(rule(".atitle")), rule(".atitle"));
   ok("the status line is a plain sentence, never caps", rule(".say") !== "" && !/text-transform|letter-spacing/.test(rule(".say")), rule(".say"));
-  ok("the rows stand together: no gap between them", /gap:0;/.test(rule(".grid")) && /grid-auto-rows:72px/.test(rule(".grid")), rule(".grid"));
+  ok("the rows stand together: no gap between them", /gap:0;/.test(rule(".grid")) && /display:flex;flex-direction:column/.test(rule(".grid")) && /flex:0 0 72px/.test(rule(".tile")), rule(".grid") + rule(".tile"));
   ok("a row has no edge or corners of its own, only a hairline over it", /border:0;/.test(rule(".tile")) && /border-top:1px solid var\(--amb-line\)/.test(rule(".tile")) && /border-radius:0;/.test(rule(".tile")) && /background-color:var\(--amb-surface\)/.test(rule(".tile")), rule(".tile"));
   const first = rule(".tile:not(.tile:not([hidden]) ~ .tile)"), last = rule(".tile:not(:has(~ .tile:not([hidden])))");
   ok("the first row shown takes the card's top corners and draws no hairline", /border-top-color:transparent/.test(first) && /border-top-left-radius:var\(--r\)/.test(first) && /border-top-right-radius:var\(--r\)/.test(first), first);
@@ -2694,16 +2707,16 @@ async function runApp(opts) {
       const h = rgba(atRest(rest[k])), o = k in own ? rgba(own[k]) : null;
       if (h === o) continue;
       const hp = h.split(","), op = (o || "").split(",");
-      if (/-glass-capsule$/.test(k) && o && hp.slice(0, 3).join() === op.slice(0, 3).join() && +hp[3] >= +op[3] && +hp[3] - +op[3] <= 0.05) { capsule.push(mood + " " + k); continue; }
+      if (/-glass-(?:capsule|dock|perch|lens)$/.test(k) && o && hp.slice(0, 3).join() === op.slice(0, 3).join() && +hp[3] >= +op[3] && +hp[3] - +op[3] <= 0.05) { capsule.push(mood + " " + k); continue; }
       off.push(mood + " " + k + ": " + atRest(rest[k]) + " vs " + own[k]);
     }
   }
   ok("at rest the hour's colours are each mood's own, light and dark, every registered colour among them",
     off.length === 0 && seen >= 120 && registered.length >= 7, off.join("; ") || seen + " values");
   const appOwnCss = read(path.join(PUB, "app.css")).split("/* ==== END DESIGN tokens ==== */")[1] || "";
-  ok("the capsule's glass, Ambient's one exception at rest, is drawn nowhere on these pages",
-    appOwnCss.length > 1000 && !/--amb-glass-capsule/.test(appOwnCss + appJsH) &&
-    !/amb-tabbar|amb-savebar|amb-foot\b|amb-screen--wash|amb-hero--doc|amb-paper/.test(idx + adm + appJsH + read(path.join(PUB, "admin.js"))),
+  ok("the dock's glasses, Ambient's one exception at rest, are drawn nowhere on these pages",
+    appOwnCss.length > 1000 && !/--amb-glass-(?:capsule|dock|perch|lens)/.test(appOwnCss + appJsH) &&
+    !/amb-tabbar|amb-mini\b|amb-dock\b|amb-savebar|amb-foot\b|amb-screen--wash|amb-hero--doc|amb-paper/.test(idx + adm + appJsH + read(path.join(PUB, "admin.js"))),
     capsule.join(", ") || "none differ");
   ok("the hour is never a CSS transition of the colours, and stands only where the page opts in",
     !/transition:[^;}]*--amb-/.test(cssM) && /@media screen\s*\{\s*:root\[data-amb-turn="0"\]/.test(cssM) &&
