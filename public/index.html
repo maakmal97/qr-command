@@ -14,17 +14,17 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./favicon-tab.png" sizes="64x64">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<link rel="stylesheet" href="./ambient.css?v=934756f191e8">
-<link rel="stylesheet" href="./app.css?v=934756f191e8">
+<link rel="stylesheet" href="./ambient.css?v=19c9a1d82f1e">
+<link rel="stylesheet" href="./app.css?v=19c9a1d82f1e">
 <!-- The mood of the hour, set before the first frame (Ambient's hour.js; data-amb-hour on <html>). -->
-<script src="./hour.js?v=934756f191e8"></script>
+<script src="./hour.js?v=19c9a1d82f1e"></script>
 </head>
 <body class="view-list">
 
 <div class="amb amb-shell amb-shell--page">
 <!-- The light: Ambient's mesh in the mood of the hour, the same for every account. -->
 <div class="sky" aria-hidden="true"></div>
-<div class="amb-screen pay-screen">
+<div class="amb-screen pay-screen" data-amb-version="v2.0.0">
 <div class="amb-split amb-split--panes pay-split">
 
 <!-- The home screen. Every account, named, one tap away, nothing hidden. -->
@@ -42,11 +42,11 @@
        the sake of two doors that open onto one item each. The buttons are built by app.js so
        the counts cannot go stale against the data. -->
   <div class="rails" id="rails" role="group" aria-label="Payment method"></div>
-  <div class="grid" id="grid"></div>
+  <div class="grid" id="grid" data-version="v2.0.0"></div>
 </section>
 
 <!-- The code. Reached by tapping an account, and left by the button top left. -->
-<section id="codeview" class="amb-stack codeview" aria-label="Payment code">
+<section id="codeview" class="amb-stack codeview" data-version="v2.0.0" aria-label="Payment code">
   <p class="empty-detail">Select an account</p>
   <div class="bar">
     <button type="button" id="back" class="back">
@@ -109,12 +109,12 @@
   <p class="noscript">This page draws its codes on the device, so it needs JavaScript.</p>
 </noscript>
 
-<script src="./qrcode.js?v=934756f191e8"></script>
+<script src="./qrcode.js?v=19c9a1d82f1e"></script>
 <!-- The traced marks, registering themselves on self.MARKS. Path data, so no image is fetched
      and the Content-Security-Policy stays `default-src 'none'` with no img-src at all. -->
-<script src="./marks.js?v=934756f191e8"></script>
-<script src="./qr-art.js?v=934756f191e8"></script>
-<script src="./data.js?v=934756f191e8"></script>
-<script src="./app.js?v=934756f191e8"></script>
+<script src="./marks.js?v=19c9a1d82f1e"></script>
+<script src="./qr-art.js?v=19c9a1d82f1e"></script>
+<script src="./data.js?v=19c9a1d82f1e"></script>
+<script src="./app.js?v=19c9a1d82f1e"></script>
 </body>
 </html>

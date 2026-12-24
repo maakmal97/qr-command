@@ -41,7 +41,7 @@
 .amb :focus-visible { outline: 2px solid var(--amb-accent); outline-offset: 2px; }
 /* over the mesh the ring is the ink, the one colour measured against every stop: a hero's, a cover's and a section break's
    mesh, and a slide's head on its flood (0.7.53) */
-.amb-mesh :focus-visible, .amb-appbar :focus-visible, .amb-slide--break > .amb-slide__face :focus-visible, .amb-slide__head :focus-visible { outline-color: var(--amb-ink); }
+.amb-mesh :focus-visible, .amb-appbar :focus-visible, .amb-tabbar :focus-visible, .amb-mini :focus-visible, .amb-slide--break > .amb-slide__face :focus-visible, .amb-slide__head :focus-visible { outline-color: var(--amb-ink); }
 .amb-vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .amb-num { font-variant-numeric: tabular-nums; }
 .amb-pos { color: var(--amb-pos); }
@@ -1862,6 +1862,65 @@ img.amb-msg__pic { display: block; width: auto; height: auto; max-width: 100%; m
 .amb-compose__ref:has(> .amb-compose__ref-pics) { flex-wrap: wrap; }
 .amb-compose__ref:has(> .amb-compose__ref-pics) > .amb-compose__ref-text { flex-basis: 0; }
 .amb-compose__ref-pics { display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: 4px; }
+/* 0.7.72 (Salt's chat, step 5: a file in a thread). A file is a line of its own: a document's glyph in a round tile of the surface, 44px,
+   then its name, three lines at most and cut by an ellipsis after them, and under it what it is and its size ("PDF, 2.4 MB") or its state
+   ("Sealed. Unlock to open."), whole however it wraps, in the quote's second ink (the line's own ink in mine). The bubble is as wide as its
+   name up to 15rem and its padding and edge (30px). On one line each, the review of 21 Dec 2026 (M1) measured every name cut at 320 and
+   the state read "Sealed. Unlock to o..." there, and at 200% text even "PDF, 2.4 MB": so the name wraps before it is cut (three lines keep
+   "Invoice ORD 0418.pdf" whole at 200% text in a 390px phone, where two cut its number), and the second line is never cut. A file ready to send stands first in the box's reply line as the same tile.
+   The box may open what it attaches from one circle: a menu of a photo and a file (.amb-menu-at before the field), Telegram's place, over
+   the box (ambient.js). Found on the way, a menu's least width gives way to its room: at 200% text 12rem was 384px, wider than a phone's
+   shell, and a menu opened at the box's start ran 27px past a 390px window; its least width is now the shell less 64px where that is less,
+   so a short menu whose control stands 16px further in than the shell's edge keeps inside the window (12rem wherever the shell is 256px or
+   more at 100%); a menu as wide as its most (a line's acts at 200% text) is still the shell less 32px, as 0.7.68 drew it */
+.amb-msg__text:has(> .amb-msg__file) { max-width: calc(15rem + 30px); }
+.amb-msg__file { display: grid; grid-template-columns: var(--amb-tap) 1fr; column-gap: var(--amb-space-3); align-items: center; }
+.amb-msg__file > .amb-icon, .amb-compose__ref-file, .amb-msg__voice > .amb-icon { width: var(--amb-tap); height: var(--amb-tap); padding: 10px; border-radius: 50%; background: var(--amb-surface); color: var(--amb-ink); }
+.amb-msg__file > .amb-icon { grid-row: 1 / span 2; }
+.amb-msg__file-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-weight: 600; }
+.amb-msg__file-meta { font-size: var(--amb-text-footnote); color: var(--amb-ink-2); }
+.amb-msg--mine .amb-msg__file-meta { color: inherit; }
+/* forced colours: an svg keeps its own colours there (Chromium's preserve-parent-color), so the tile takes the palette's (the review's L1) */
+@media (forced-colors: active) { .amb-msg__file > .amb-icon, .amb-compose__ref-file, .amb-msg__voice > .amb-icon { color: CanvasText; background: Canvas; outline: 1px solid CanvasText; outline-offset: -1px; } }
+/* 0.7.73 (Salt's chat, step 5: a voice note, both ways; the owner's "Yes" of 21 Dec 2026). A voice note is a line of its own: a play circle,
+   then a bar that fills as it plays over its length in words ("0:42"); the circle plays it in one tap, and the rest of the note (the bar and
+   its length, a button naming the line's acts) opens its menu, as a line's words do. The circle is the accent in their line and the accent's
+   ink in mine, its glyph the other, so it stands out of either bubble at 3:1; the bar is a native progress, its edge the field's line and
+   its played part the ink in theirs, both the accent's ink in mine. A note the page cannot play (sealed until a lock opens, or no longer
+   kept) is a glyph in the file's tile and its words in place of the bar. The bubble is 15rem and its padding at most, and as wide as its
+   room allows, so every note's bar compares. The box records from a circle that stands where Send does while the box holds nothing to send
+   (Telegram's place): the page shows one of the two; while it records, one line takes the box (a circle that throws the recording away, the
+   time recorded, a circle that stops), every other control of the box hidden; a note ready to send stands first in the reply line, a play
+   circle in place of a photo's picture. The circle that records (.amb-compose__voice) and the one that plays a note ready
+   (.amb-compose__ref-play) are plain circles placed by their markup: a circle keeps its size by itself. Under forced colours the play
+   circle takes ButtonText on ButtonFace and the track's edge CanvasText by themselves; only the tile and the played part are set. A line of
+   mine not sent stands on the well, as theirs does, so its note is drawn as theirs (the review's M1: on the well the accent's ink read 1.2:1) */
+.amb-msg:has(> .amb-msg__text > .amb-msg__voice) { width: 100%; }
+.amb-msg__text:has(> .amb-msg__voice) { width: 100%; max-width: calc(15rem + 30px); }
+.amb-msg__voice { display: flex; align-items: center; gap: var(--amb-space-3); }
+/* the circle names its class twice over a circle's glass ground (two classes, set later under @supports) */
+.amb-msg__voice > .amb-msg__play.amb-circle { border-color: transparent; background: var(--amb-accent); color: var(--amb-on-accent); }
+.amb-msg--mine:not(.is-error) .amb-msg__voice > .amb-msg__play.amb-circle { background: var(--amb-on-accent); color: var(--amb-accent); }
+.amb-msg__voice-bar { display: grid; flex: 1 1 0; align-content: center; gap: 6px; min-width: 0; min-height: var(--amb-tap); }
+:where(button.amb-msg__voice-bar) { -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: manipulation; }
+button.amb-msg__voice-bar { margin: 0; padding: 0; border: 0; border-radius: var(--amb-radius-thumb); background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: start; }
+.amb-msg__voice-track { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 8px; border: 1px solid var(--amb-line-field); border-radius: var(--amb-radius-pill); background: transparent; color: var(--amb-ink); }
+.amb-msg__voice-track::-webkit-progress-bar { background: transparent; }
+.amb-msg__voice-track::-webkit-progress-value { border-radius: var(--amb-radius-pill); background: var(--amb-ink); }
+.amb-msg__voice-track::-moz-progress-bar { border-radius: var(--amb-radius-pill); background: var(--amb-ink); }
+.amb-msg--mine:not(.is-error) .amb-msg__voice-track { border-color: var(--amb-on-accent); color: var(--amb-on-accent); }
+.amb-msg--mine:not(.is-error) .amb-msg__voice-track::-webkit-progress-value { background: var(--amb-on-accent); }
+.amb-msg--mine:not(.is-error) .amb-msg__voice-track::-moz-progress-bar { background: var(--amb-on-accent); }
+.amb-msg__voice-len { font-size: var(--amb-text-footnote); line-height: 1.35; font-variant-numeric: tabular-nums; color: var(--amb-ink-2); }
+.amb-msg--mine:not(.is-error) .amb-msg__voice-len { color: inherit; }
+/* a ring inside my line stands on the accent, so it takes the accent's ink there (the review's H1: the accent ring read 1:1) */
+.amb-msg--mine:not(.is-error) .amb-msg__voice :focus-visible { outline-color: var(--amb-on-accent); }
+.amb-compose__rec { display: flex; flex: 1 1 0; align-items: center; gap: var(--amb-space-2); min-width: 0; min-height: var(--amb-pill-h); }
+.amb-compose__rec-time { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (forced-colors: active) {
+  .amb-msg__voice-track::-webkit-progress-value, .amb-msg--mine:not(.is-error) .amb-msg__voice-track::-webkit-progress-value { background: CanvasText; }
+  .amb-msg__voice-track::-moz-progress-bar, .amb-msg--mine:not(.is-error) .amb-msg__voice-track::-moz-progress-bar { background: CanvasText; }
+}
 /* 0.7.65 (Salt's chat, step 5: a sign that someone is typing and a quote that takes you to the line it answers; the owner's "Proceed"
    of 20 Dec 2026). The typing line stands straight after its thread, at their side: the word Typing in the second ink, and no dots
    that move (a state is a word, and motion would need a still form under reduced motion). It is a live region the page keeps, empty
@@ -1882,7 +1941,7 @@ img.amb-msg__pic { display: block; width: auto; height: auto; max-width: 100%; m
    it where the room under is short (data-amb-up), moves what scrolls it where neither side holds it, turns it toward its other side where
    it would leave the screen (data-amb-flip), and shuts it on a choice, a tap elsewhere, Escape or the focus leaving it ---- */
 .amb-menu-at { position: relative; display: inline-flex; max-width: 100%; }
-.amb-menu { position: absolute; z-index: 20; top: calc(100% + var(--amb-space-1)); inset-inline-start: 0; display: grid; gap: 2px; width: max-content; min-width: 12rem; max-width: min(20rem, calc(100cqi - 2 * var(--amb-space-4))); padding: var(--amb-space-1); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-raised); box-shadow: var(--amb-shadow-card); }
+.amb-menu { position: absolute; z-index: 20; top: calc(100% + var(--amb-space-1)); inset-inline-start: 0; display: grid; gap: 2px; width: max-content; min-width: min(12rem, calc(100cqi - 4 * var(--amb-space-4))); max-width: min(20rem, calc(100cqi - 2 * var(--amb-space-4))); padding: var(--amb-space-1); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-raised); box-shadow: var(--amb-shadow-card); }
 .amb-menu[data-amb-up] { top: auto; bottom: calc(100% + var(--amb-space-1)); }
 .amb-menu[data-amb-flip] { inset-inline-start: auto; inset-inline-end: 0; }
 .amb-msg--mine > .amb-menu[data-amb-flip], .amb-thread__ends .amb-menu[data-amb-flip] { inset-inline-start: 0; }
@@ -2381,6 +2440,20 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
     .amb-split--panes > .amb-stack > .amb-foot::after { content: none; }
   }
 }
+/* The version (0.7.75): which build the app is, the quietest line a screen has, at its foot on the right. The app writes one
+   attribute on its screen, data-amb-version="v2.0.0", and the stylesheet draws it in the room the screen already keeps under its
+   last part, so it takes no height, stands on no part and is no part's last child: a foot, a place and panes are as they were. A
+   screen shorter than the window holds it at the window's foot; a longer one shows it at the end of the scroll. It is
+   sent to the window's foot and stops at the screen's own padding, so it clears a dock, a rail's gap and a phone's safe area alike. */
+.amb-screen[data-amb-version]::after { content: attr(data-amb-version); position: sticky; z-index: 2; top: 100dvh; display: block; height: 0; padding-inline: var(--amb-space-4); font-size: var(--amb-text-caption); font-weight: 500; line-height: var(--amb-space-6); letter-spacing: 0; text-align: end; font-variant-numeric: tabular-nums; color: var(--amb-ink-3); pointer-events: none; }
+@container amb (min-width: 960px) {
+  @media (min-height: 640px) {
+    /* panes run to the screen's foot and scroll apart, so it stands in the corner of the last one, in the room each keeps under its
+       last part, on the base, which hides what scrolls under it */
+    .amb-screen[data-amb-version]:is(:has(> .amb-split--panes:not([hidden]), > .amb-place:not([hidden]) > .amb-split--panes:not([hidden])), :where(:has(> .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-split--panes:not([hidden]), > .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-split--panes:not([hidden]))))::after { position: absolute; top: auto; right: var(--amb-inset-r); bottom: var(--amb-safe-bottom); height: auto; padding-inline: var(--amb-space-5) var(--amb-space-4); background: linear-gradient(to right, transparent, var(--amb-base) var(--amb-space-5)); }
+  }
+}
+@media print { .amb-screen[data-amb-version]::after { content: none; } }
 /* on paper the panes are one column that runs on and the foot stays where it stands, with no fade */
 @media print {
   .amb-screen:is(:has(> .amb-split--panes:not([hidden]), > .amb-place:not([hidden]) > .amb-split--panes:not([hidden])), :where(:has(> .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-split--panes:not([hidden]), > .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-split--panes:not([hidden])))) { display: block; overflow: visible; }
@@ -2626,7 +2699,8 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 0;
-  border-top: 1px solid var(--amb-rim);
+  /* 0.7.74: a sheet keeps its ground; its top edge alone is the lit rim's own end, a step clearer than a glass rim was */
+  border-top: 1px solid var(--amb-rim-end);
   border-radius: var(--amb-radius-xl) var(--amb-radius-xl) 0 0;
   background: var(--amb-solid-sheet);
   box-shadow: var(--amb-shadow-float);
@@ -2686,11 +2760,78 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-circle:not(.amb-circle--plain), .amb-chip--glass, .amb-glyph, .amb-pill.amb-pill--bar { background: var(--amb-glass-circle); -webkit-backdrop-filter: blur(var(--amb-blur-circle)); backdrop-filter: blur(var(--amb-blur-circle)); }
   .amb-sheet { background: var(--amb-glass-sheet); -webkit-backdrop-filter: blur(var(--amb-blur-sheet)) saturate(160%); backdrop-filter: blur(var(--amb-blur-sheet)) saturate(160%); }
 }
-@media (prefers-reduced-transparency: reduce) {
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .amb-tabbar, .amb-savebar { background: var(--amb-solid-capsule); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .amb-mini, .amb-toast { background: var(--amb-solid-mini); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .amb-circle:not(.amb-circle--plain), .amb-chip--glass, .amb-glyph, .amb-pill.amb-pill--bar { background: var(--amb-solid-circle); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .amb-sheet { background: var(--amb-solid-sheet); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ---- 0.7.74, clear glass and a lit rim: the owner's pick of 23 Dec 2026 on "Clear glass for Ambient", after the Salt apps' icons
+   (a thin white fill over the whole mesh, an edge lit from the top left, one bold white mark). It is for what floats or stands on
+   the mesh and for nothing else: a circle in a row, a field's stepper, a thread's box and a sheet's close stand on a ground, so
+   they keep the frosted circle, and a sheet, a pane, a list and a table keep their ground. Each fill is solved in
+   scripts/build-tokens.mjs for what stands on it (GLASS in src/palette.mjs), in every mood and mode and every minute of the hour:
+     clear   a glyph on the mesh (a hero's circles, its glyph);      word    a chip's words on the mesh;
+     float   a circle over whatever scrolls (the app bar's, a thread's way down);
+     dock    the tab bar on a phone, its labels in the ink alone;    perch   the mini bar over it;
+     lens    the patch the current tab stands on, where the accent holds.
+   What carries words that must be read over anything, or asks for an action, stays frosted and takes the rim alone: a save bar, a
+   toast, a call and a chip in the app bar. A chip toned by a state keeps the frosted circle too: only the ink reads on the mesh.
+   Beside a rail (below) nothing passes under the dock, so the rail keeps the frosted capsule and its labels as they were. ---- */
+/* the rim: one gradient drawn as a ring by its mask, so no markup carries it and no fill hides it. It stands on the border's own line,
+   which goes clear under it; the ring is for the eye and takes no tap */
+:where(.amb-appbar, .amb-mesh) :where(.amb-circle), :where(.amb-chip--glass, .amb-glyph, .amb-pill--bar, .amb-tabbar, .amb-mini, .amb-savebar, .amb-thread__jump) { position: relative; }
+:is(.amb-appbar, .amb-mesh) .amb-circle:not(.amb-circle--plain), .amb-circle.amb-thread__jump, .amb-chip.amb-chip--glass, .amb-glyph, .amb-pill.amb-pill--bar, .amb-tabbar, .amb-mini, .amb-savebar, .amb-toast { border-color: transparent; }
+:is(.amb-appbar, .amb-mesh) .amb-circle:not(.amb-circle--plain)::before, .amb-thread__jump::before, .amb-chip--glass::before, .amb-glyph::before, .amb-pill--bar::before, .amb-tabbar::before, .amb-mini::before, .amb-savebar::before, .amb-toast::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1.25px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, var(--amb-rim-lit) 0%, var(--amb-rim-dim) 42%, var(--amb-rim-dim) 66%, var(--amb-rim-end) 100%);
+  -webkit-mask: linear-gradient(currentColor 0 0) content-box, linear-gradient(currentColor 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(currentColor 0 0) content-box exclude, linear-gradient(currentColor 0 0);
+  pointer-events: none;
+}
+.amb-glyph::before { padding: 1.75px; }
+/* the ring round it, the light caught at its foot and the shadow it casts, in one token each for a small part and for the dock */
+/* the app bar's own cast none: the owner's fix of 16 Nov 2026 (R25, below) for a work screen, kept on every screen */
+.amb-mesh .amb-circle:not(.amb-circle--plain), .amb-circle.amb-thread__jump, .amb-glyph { box-shadow: var(--amb-shadow-glass); }
+.amb-appbar .amb-circle:not(.amb-circle--plain), .amb-pill.amb-pill--bar { box-shadow: var(--amb-shadow-rim); }
+.amb-chip.amb-chip--glass { box-shadow: 0 0 0 0.5px var(--amb-rim-edge); }
+.amb-tabbar, .amb-mini, .amb-savebar, .amb-toast { box-shadow: var(--amb-shadow-dock); }
+/* the dock on a phone: ink labels, and the current tab on its lens, edged by a hairline so the place one is in is a shape and not a colour alone */
+.amb-tabbar > .amb-tab { min-height: var(--amb-pill-h); border-radius: var(--amb-radius-pill); color: var(--amb-ink); }
+.amb-tabbar > .amb-tab[aria-current="page"] { background: var(--amb-glass-lens); box-shadow: inset 0 0 0 1px var(--amb-rim-end); color: var(--amb-accent); }
+.amb-mini :is(.amb-mini__sub, .amb-circle--plain) { color: var(--amb-ink); }
+.amb-mini .amb-eq > i { background: var(--amb-ink); }
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .amb-mesh :is(.amb-circle:not(.amb-circle--plain, .amb-appbar *), .amb-glyph) { background: var(--amb-glass-clear); -webkit-backdrop-filter: blur(var(--amb-blur-clear)) saturate(150%); backdrop-filter: blur(var(--amb-blur-clear)) saturate(150%); }
+  .amb-mesh .amb-chip--glass:not(.amb-chip--pos, .amb-chip--neg, .amb-chip--warn) { background: var(--amb-glass-word); -webkit-backdrop-filter: blur(var(--amb-blur-clear)) saturate(150%); backdrop-filter: blur(var(--amb-blur-clear)) saturate(150%); }
+  .amb-circle.amb-thread__jump { background: var(--amb-glass-float); -webkit-backdrop-filter: blur(var(--amb-blur-float)) saturate(170%); backdrop-filter: blur(var(--amb-blur-float)) saturate(170%); }
+  .amb-appbar:not(:has(.amb-pill--bar:not([hidden]))) .amb-circle:not(.amb-circle--plain) { background: var(--amb-glass-float); -webkit-backdrop-filter: blur(var(--amb-blur-float)) saturate(170%); backdrop-filter: blur(var(--amb-blur-float)) saturate(170%); }
+  .amb-tabbar { background: var(--amb-glass-dock); -webkit-backdrop-filter: blur(var(--amb-blur-dock)) saturate(180%); backdrop-filter: blur(var(--amb-blur-dock)) saturate(180%); }
+  .amb-mini { background: var(--amb-glass-perch); -webkit-backdrop-filter: blur(var(--amb-blur-dock)) saturate(180%); backdrop-filter: blur(var(--amb-blur-dock)) saturate(180%); }
+}
+/* a person who asks for less transparency, or for more contrast, gets the solid grounds. This comes after the glass and never as a "not" round
+   it: Safari does not know prefers-reduced-transparency, an unknown feature makes a whole "not (...)" false, and an iPhone would have
+   drawn no clear glass at all. The contrast feature is the one of the two that an iPhone does answer. The rule that asks :has() stands alone,
+   here and above: a browser that does not know it drops that rule and no other */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .amb-mesh :is(.amb-circle:not(.amb-circle--plain, .amb-appbar *), .amb-glyph), .amb-mesh .amb-chip--glass:not(.amb-chip--pos, .amb-chip--neg, .amb-chip--warn), .amb-circle.amb-thread__jump { background: var(--amb-solid-circle); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .amb-appbar:not(:has(.amb-pill--bar:not([hidden]))) .amb-circle:not(.amb-circle--plain) { background: var(--amb-solid-circle); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .amb-tabbar { background: var(--amb-solid-capsule); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .amb-mini { background: var(--amb-solid-mini); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* under forced colours the system's palette draws every edge, and in print a masked ring would be drawn as a picture: both keep the plain rim */
+@media (forced-colors: active) {
+  :is(.amb-appbar, .amb-mesh) .amb-circle:not(.amb-circle--plain)::before, .amb-thread__jump::before, .amb-chip--glass::before, .amb-glyph::before, .amb-pill--bar::before, .amb-tabbar::before, .amb-mini::before, .amb-savebar::before, .amb-toast::before { content: none; }
+}
+@media print {
+  .amb-mesh .amb-circle:not(.amb-circle--plain)::before, .amb-chip--glass::before, .amb-glyph::before { content: none; }
+  .amb-mesh .amb-circle:not(.amb-circle--plain), .amb-chip.amb-chip--glass, .amb-glyph { border-color: var(--amb-rim); box-shadow: none; }
 }
 
 /* ---- A pointer, where there is one ---- */
@@ -2699,7 +2840,7 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-explain__btn:hover > .amb-icon { color: var(--amb-ink); }
   th:not([aria-sort]) > .amb-sort:hover { --amb-sort-mark: var(--amb-ink-2); }
   a.amb-row:hover .amb-row__title, button.amb-row:hover .amb-row__title, .amb-row__main:hover .amb-row__title, button.amb-plate__row:hover .amb-plate__value { color: var(--amb-accent); }
-  .amb-action:hover, .amb-tab:hover, .amb-contents__link:hover { background: var(--amb-hover); }
+  .amb-action:hover, .amb-tab:not([aria-current="page"]):hover, .amb-contents__link:hover { background: var(--amb-hover); }
   .amb-pill:hover:not(:disabled):not([aria-disabled="true"]) { opacity: .88; }
 }
 
@@ -2707,7 +2848,7 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
    A sheet stands after the shell, outside every container, so this reads the window, which the sheet fills. The
    card is 480px at most, 440px inside, so what it holds still stands as it does on a phone (a table stacks) */
 @media (min-width: 720px) {
-  .amb-sheet { --amb-sheet-end: var(--amb-space-5); inset: 0; height: fit-content; max-width: 480px; max-height: calc(100dvh - 2 * var(--amb-space-6)); margin: auto; padding-block: var(--amb-space-5); border: 1px solid var(--amb-rim); border-radius: var(--amb-radius-xl); transform: translateY(12px) scale(.98); }
+  .amb-sheet { --amb-sheet-end: var(--amb-space-5); inset: 0; height: fit-content; max-width: 480px; max-height: calc(100dvh - 2 * var(--amb-space-6)); margin: auto; padding-block: var(--amb-space-5); border: 1px solid var(--amb-rim); border-top-color: var(--amb-rim-end); border-radius: var(--amb-radius-xl); transform: translateY(12px) scale(.98); }
   .amb-sheet--full { height: min(720px, calc(100dvh - 2 * var(--amb-space-8))); }
   @starting-style { .amb-sheet[open] { opacity: 0; transform: translateY(12px) scale(.98); } }
 }
@@ -2733,6 +2874,23 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-shell--rail > .amb-dock > .amb-tabbar { order: -1; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 2px; padding: var(--amb-space-3) var(--amb-space-2); border-radius: var(--amb-radius-lg); }
   .amb-shell--rail > .amb-dock > .amb-mini { margin-top: auto; border-radius: var(--amb-radius-lg); }
   .amb-shell--rail > .amb-dock .amb-eq { display: none; }
+  /* 0.7.74: nothing passes under a rail, so it keeps the frosted capsule, its quiet labels and the plain accent of the tab one is on; its rim is
+     the plain one, since a light from the corner of a bar this tall reads as a stripe */
+  .amb-shell--rail > .amb-dock > :is(.amb-tabbar, .amb-mini, .amb-savebar) { border-color: var(--amb-rim); box-shadow: inset 0 1px 0 var(--amb-sheen), var(--amb-shadow-float); }
+  .amb-shell--rail > .amb-dock > :is(.amb-tabbar, .amb-mini, .amb-savebar)::before { content: none; }
+  @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .amb-shell--rail > .amb-dock > .amb-tabbar { background: var(--amb-glass-capsule); -webkit-backdrop-filter: blur(var(--amb-blur-capsule)) saturate(180%); backdrop-filter: blur(var(--amb-blur-capsule)) saturate(180%); }
+    .amb-shell--rail > .amb-dock > .amb-mini { background: var(--amb-glass-mini); -webkit-backdrop-filter: blur(var(--amb-blur-mini)) saturate(190%); backdrop-filter: blur(var(--amb-blur-mini)) saturate(190%); }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .amb-shell--rail > .amb-dock > .amb-tabbar { background: var(--amb-solid-capsule); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .amb-shell--rail > .amb-dock > .amb-mini { background: var(--amb-solid-mini); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  .amb-shell--rail > .amb-dock > .amb-tabbar > .amb-tab { min-height: var(--amb-tap); border-radius: var(--amb-radius-md); color: var(--amb-ink-2); }
+  .amb-shell--rail > .amb-dock > .amb-mini :is(.amb-mini__sub, .amb-circle--plain) { color: var(--amb-ink-2); }
+  .amb-shell--rail > .amb-dock > .amb-tabbar > .amb-tab[aria-current="page"] { background: none; box-shadow: none; color: var(--amb-accent); }
+  @media (hover: hover) { .amb-shell--rail > .amb-dock > .amb-tabbar > .amb-tab[aria-current="page"]:hover { background: var(--amb-hover); } }
+  .amb-shell--rail > .amb-dock > :is(.amb-tabbar, .amb-mini) :focus-visible { outline-color: var(--amb-accent); }
   .amb-shell--rail > .amb-dock .amb-tab { flex: none; flex-direction: row; justify-content: flex-start; gap: var(--amb-space-3); padding: 0 var(--amb-space-3); font-size: var(--amb-text-subhead); }
   .amb-shell--rail > .amb-screen { --amb-inset-l: calc(var(--amb-rail-w) + var(--amb-dock-inset) + var(--amb-rail-gap) + var(--amb-safe-left)); padding-bottom: calc(var(--amb-space-6) + var(--amb-safe-bottom)); scroll-padding-bottom: 0; }
   .amb-shell--rail > .amb-appbar { left: calc(var(--amb-rail-w) + var(--amb-dock-inset) + var(--amb-rail-gap)); }
@@ -3092,7 +3250,16 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
   .amb-shell--work .amb-hero--compact > .amb-cluster > .amb-pill { min-height: var(--amb-tap); }
   /* 0.7.23: the bar's status chip is a dot and its word, no ground, so it is no fourth button; a pill that carries aria-pressed is an indicator,
      a step under the bar's one move, pressed while its view is open, and edged in the negative ink while it carries a negative count */
-  .amb-shell--work .amb-hero--compact > .amb-chip--glass { border-color: transparent; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .amb-shell--work .amb-hero--compact > .amb-chip--glass { border-color: transparent; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  /* 0.7.74: the bar draws no mesh, so nothing in it is clear glass: its chip has no edge at all, and its circles are the frosted ones with the plain rim */
+  .amb-shell--work .amb-hero--compact > .amb-chip--glass::before, .amb-shell--work .amb-hero--compact .amb-circle:not(.amb-circle--plain)::before { content: none; }
+  .amb-shell--work .amb-hero--compact .amb-circle:not(.amb-circle--plain) { border-color: var(--amb-rim); box-shadow: none; }
+  @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .amb-shell--work .amb-hero--compact .amb-circle:not(.amb-circle--plain) { background: var(--amb-glass-circle); -webkit-backdrop-filter: blur(var(--amb-blur-circle)); backdrop-filter: blur(var(--amb-blur-circle)); }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .amb-shell--work .amb-hero--compact .amb-circle:not(.amb-circle--plain) { background: var(--amb-solid-circle); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
   .amb-shell--work .amb-hero--compact > .amb-cluster > .amb-pill[aria-pressed] { font-weight: 500; color: var(--amb-ink-2); }
   .amb-shell--work .amb-hero--compact > .amb-cluster > .amb-pill[aria-pressed]:has(> .amb-chip--neg:not([hidden])) { border-color: var(--amb-neg); color: var(--amb-ink); }
   .amb-shell--work .amb-hero--compact > .amb-cluster > .amb-pill[aria-pressed="true"] { border-color: var(--amb-accent); box-shadow: inset 0 0 0 1px var(--amb-accent); color: var(--amb-ink); }

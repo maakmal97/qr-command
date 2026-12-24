@@ -24,7 +24,7 @@
 <div class="amb amb-shell amb-shell--page">
 <!-- The light: Ambient's mesh in the mood of the hour, the same for every account. -->
 <div class="sky" aria-hidden="true"></div>
-<div class="amb-screen pay-screen">
+<div class="amb-screen pay-screen" data-amb-version="__VERSION__">
 <div class="amb-split amb-split--panes pay-split">
 
 <!-- The home screen. Every account, named, one tap away, nothing hidden. -->
@@ -42,11 +42,11 @@
        the sake of two doors that open onto one item each. The buttons are built by app.js so
        the counts cannot go stale against the data. -->
   <div class="rails" id="rails" role="group" aria-label="Payment method"></div>
-  <div class="grid" id="grid"></div>
+  <div class="grid" id="grid" data-version="__VERSION__"></div>
 </section>
 
 <!-- The code. Reached by tapping an account, and left by the button top left. -->
-<section id="codeview" class="amb-stack codeview" aria-label="Payment code">
+<section id="codeview" class="amb-stack codeview" data-version="__VERSION__" aria-label="Payment code">
   <p class="empty-detail">Select an account</p>
   <div class="bar">
     <button type="button" id="back" class="back">
