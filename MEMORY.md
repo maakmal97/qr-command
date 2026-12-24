@@ -26,7 +26,7 @@ reads on the Transfer view, carried to Salt Counter by its paysync).
 Ambient since 17 Nov 2026 (salt-ds until then): `Code\ambient-ds\src\tokens.css` and `ambient.css`,
 pulled whole and locked by `tools/designsync.mjs` (Ambient's `consumer/designsync.mjs`). From a
 worktree `..\ambient-ds` does not exist: set `AMBIENT_DS`. The version and commit pulled are in `tools/ambient.lock.json`
-(0.7.71 on 24 Dec 2026; the next pull, 0.7.75, draws the version on the two-pane screen and brings 0.7.74's clear glass, which this app draws nowhere). The
+(0.7.75 on 24 Dec 2026: it draws the version on the two-pane screen, and its clear glass is drawn nowhere in this app). The
 suite counts every accent the app draws, each with its ground, and a focus ring that can fall on the sky is the first ink. The public page uses Ambient's shell, split panes, codeframe and plate; the admin
 uses the app's own controls. Carried: `ambient.css` and `hour.js`; not yet `ambient.js`, `icons.svg`.
 The mood clock is Ambient's `hour.js` (since 0.7.52, replacing this app's `mood.js`): `<html>` carries
