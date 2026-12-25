@@ -31,6 +31,7 @@
   var elGrid = document.getElementById("grid");
   var elBack = document.getElementById("back");
   var elPlate = document.getElementById("plate");
+  var elDoor = document.getElementById("door");
   var elDue = document.getElementById("due");
   var elGoBack = document.getElementById("goback");
   var elRails = document.getElementById("rails");
@@ -487,8 +488,10 @@
   function fillPlate(a, v) {
     var rows = v === "jompay"
       ? [["Biller code", a.biller, "biller code"], ["Ref-1", a.ref1, "Ref-1"], ["Ref-2", "-"]]
-      : [["Bank", a.bank], ["Account", spaced(a.acct), "account number"]]
-          .concat(a.holder ? [["Receiver", a.holder]] : [])
+      : [["Bank", a.bank, "bank"]]
+          .concat(a.tag ? [["Type", a.tag]] : [])
+          .concat([["Account", spaced(a.acct), "account number"]])
+          .concat(a.holder ? [["Receiver", a.holder, "receiver"]] : [])
           .concat(a.note ? [["Note", a.note]] : []);
     fillRows(elPlate, rows);
   }
@@ -639,7 +642,8 @@
     if (!a || !value) return;
     // The value may be the one being changed, so it is not handed out either.
     if (down(a)) { say("Under maintenance"); return; }
-    var digits = String(value).replace(/\s+/g, "");
+    var digits = String(value);
+    if (/^[\d\s]+$/.test(digits)) digits = digits.replace(/\s+/g, "");   // a number loses its spacing, a name keeps it
     var done = function () { say("Copied " + label); tuck(); };
     var fallback = function () {
       try {
@@ -1109,6 +1113,7 @@
       if (on) { el.style.setProperty("--i", String(shown++)); shownOrder.push(order[k]); }
       elGrid.appendChild(el);
     }
+    if (elDoor) elGrid.appendChild(elDoor);   // the way to /admin/ stays under the last row
   }
 
   /* The chips, built from the data so a count cannot go stale against it. A rail nobody is on
@@ -1186,11 +1191,13 @@
       sw.style.background = a.brand;    // a brand disc until the miniature arrives
       var tx = document.createElement("span");
       tx.className = "tiletext";
-      tx.textContent = a.bank || a.name;
+      /* Two accounts at one institution are told apart by the TITLE (26 Dec 2026): the tagged one
+       * leads with its own name, the institution under it, where a small tag alone used to do it. */
+      tx.textContent = a.tag ? a.name : a.bank || a.name;
       if (a.tag) {
         var tg = document.createElement("span");
         tg.className = "tiletag";
-        tg.textContent = a.tag;
+        tg.textContent = a.bank || a.tag;
         tx.appendChild(tg);
       }
       b.appendChild(sw);
@@ -1235,9 +1242,11 @@
     g.clearRect(0, 0, px, px);
     g.beginPath();
     g.arc(px / 2, px / 2, px / 2 - dpr, 0, Math.PI * 2);
-    g.fillStyle = a.brand;
+    // a tagged account wears its institution's badge turned about, the brand on light, so the two
+    // Touch 'n Go rows differ at a glance and not only in words
+    g.fillStyle = a.tag ? "#f2f4f5" : a.brand;
     g.fill();
-    var ink = badgeInk(a.brand);
+    var ink = a.tag ? a.brand : badgeInk(a.brand);
     var mark = markOf(a.bankMark);
     // As tall as three fifths of the disc, or as broad as four fifths, whichever binds: a square
     // app icon fills the disc, a long wordmark runs across it.

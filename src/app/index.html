@@ -31,9 +31,6 @@
 <section id="accounts" class="amb-stack accounts" aria-label="Accounts">
   <div class="ahead">
     <h1 class="atitle">Accounts</h1>
-    <!-- The one door to the edit surface. It is a plain link: /admin/ sits behind Cloudflare
-         Access, which does the signing in; nothing on this page knows or asks who you are. -->
-    <a class="signin" href="./admin/">Sign in</a>
   </div>
   <!-- THE RAILS FILTER ONE LIST, they do not split it into three.
        A rail is a property of an account, not a category of account: thirteen of fourteen are
@@ -42,12 +39,17 @@
        the sake of two doors that open onto one item each. The buttons are built by app.js so
        the counts cannot go stale against the data. -->
   <div class="rails" id="rails" role="group" aria-label="Payment method"></div>
-  <div class="grid" id="grid" data-version="__VERSION__"></div>
+  <div class="grid" id="grid" data-version="__VERSION__">
+    <!-- The one door to the edit surface, a quiet link under the last row: the page is the payer's,
+         and the door is for one person (his yes of 26 Dec 2026). It is a plain link: /admin/ sits
+         behind Cloudflare Access, which does the signing in; nothing on this page knows or asks who
+         you are. app.js keeps it after the rows. -->
+    <a class="signin" id="door" href="./admin/">Sign in</a>
+  </div>
 </section>
 
 <!-- The code. Reached by tapping an account, and left by the button top left. -->
 <section id="codeview" class="amb-stack codeview" data-version="__VERSION__" aria-label="Payment code">
-  <p class="empty-detail">Select an account</p>
   <div class="bar">
     <button type="button" id="back" class="back">
       <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false" class="chev">
