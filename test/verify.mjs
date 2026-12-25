@@ -1169,7 +1169,7 @@ section("2. The bundle carries the codes and nothing else");
     const admHtml = read(path.join(PUB, "admin", "index.html")), admJs = read(path.join(PUB, "admin.js"));
     ok("Manage is one list of switches, each named, its state said to a reader, and Save stands with the words over it",
       /setAttribute\("role", "switch"\)/.test(admJs) && /setAttribute\("aria-checked", String\(!off\)\)/.test(admJs) &&
-      /setAttribute\("aria-label", "Show " \+ a\.name\)/.test(admJs) && /\.row \+ \.row\{border-top:1px/.test(cssCode) &&
+      /setAttribute\("aria-label", "Show " \+ title\)/.test(admJs) && /\.row \+ \.row\{border-top:1px/.test(cssCode) &&
       !/\.row\{[^}]*border:1px/.test(cssCode) &&
       /class="hint">[\s\S]*id="save"[\s\S]*<ol class="rows"/.test(admHtml));
   }
