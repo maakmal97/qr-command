@@ -170,12 +170,35 @@ async function checkInteractions(browser, base) {
       history.state === null, null, { timeout: 5000 });
     await fresh.close();
 
+    // With nothing open the list has the whole width and stands clear; an account opened gives the panes back.
+    await page.goto(base + "/");
+    await page.waitForFunction(() => document.body.classList.contains("view-list"));
+    const box = async (s) => { const r = await page.locator(s).first().boundingBox(); return { ...r, right: r.x + r.width, bottom: r.y + r.height }; };
+    const wideList = await box("#accounts");
+    assert(wideList.width > 1000, `the list alone is ${wideList.width}px wide at 1180`);
+    const door = await box("#door");
+    assert(door.width >= 44 && door.height >= 44, "the door's tap");
+    const lastRow = await page.locator("#grid .tile:visible").last().boundingBox();
+    assert(door.y >= lastRow.y + lastRow.height, "the door stands under the last row");
+    await page.getByRole("button", { name: /Transfer/ }).click();
+    await page.locator("#grid .tile:visible").first().click();
+    await page.waitForFunction(() => document.querySelectorAll("#plate .prow").length > 0);
+    assert((await box("#accounts")).width < 600, "the panes come back");
+    await page.setViewportSize({ width: 390, height: 844 });
+    const plate = await box("#plate");
+    assert(plate.y < 160, `the plate starts at ${plate.y}px`);
+    await page.setViewportSize({ width: 1180, height: 820 });
+    await page.getByRole("button", { name: /^QR/ }).click();
+
     await page.goto(base + "/admin/");
     await page.waitForSelector(".row");
+    const saveAt = await box("#save"), rowsAt = await box("#rows");
+    assert(saveAt.x + saveAt.width <= rowsAt.x && saveAt.y < 300, "Save stands beside the head of the list");
     for (const [width, height] of [[320, 568], [568, 320], [960, 640], [1920, 1080]]) {
       await page.setViewportSize({ width, height });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
         `admin ${width}x${height}: horizontal overflow`);
+      separate(await box(".manage .bar"), await box(".manage .atitle"), `admin ${width}x${height}: bar and title`);
       for (const selector of [".row .handle", ".row .switch", "#save"]) {
         const r = await page.locator(selector).first().boundingBox();
         assert(r.width >= 44 && r.height >= 44, `admin ${width}x${height}: small ${selector}: ${JSON.stringify(r)}`);
@@ -230,6 +253,7 @@ async function main() {
   const base = `http://127.0.0.1:${server.address().port}`;
   try {
     for (const [name, engine] of [["Chromium", chromium], ["Firefox", firefox], ["WebKit", webkit]]) {
+      if (process.env.ENGINES && !process.env.ENGINES.split(",").includes(name)) continue;
       const browser = await engine.launch({ headless: true });
       try {
         for (const size of sizes) await checkSize(browser, base, size);

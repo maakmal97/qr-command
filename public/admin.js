@@ -35,8 +35,8 @@
 
   function setRow(row, off) {
     row.classList.toggle("off", off);
-    row.sw.setAttribute("aria-pressed", String(!off));
-    row.sw.textContent = off ? "Hidden" : "Shown";
+    row.sw.setAttribute("aria-checked", String(!off));
+    row.sub.textContent = off ? "Hidden" : "";
   }
 
   function move(row, delta) {
@@ -75,9 +75,17 @@
       name.className = "rowname";
       name.textContent = a.name;
 
+      // the state in a word under the name, only while it is off: a switch alone is a colour
+      var sub = document.createElement("span");
+      sub.className = "rowsub";
+      name.appendChild(sub);
+      li.sub = sub;
+
       var sw = document.createElement("button");
       sw.type = "button";
-      sw.className = "pill switch";
+      sw.className = "switch";
+      sw.setAttribute("role", "switch");
+      sw.setAttribute("aria-label", "Show " + a.name);
       li.sw = sw;
 
       li.appendChild(h);

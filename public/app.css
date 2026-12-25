@@ -871,6 +871,7 @@
   --pill:var(--amb-radius-pill);
   --thumb:56px;
   --tap:44px;
+  --bar-side:max(16px,calc((100vw - 528px) / 2));   /* the admin list's own edges, for its save bar */
 
   /* MOTION IS TIERED. (.22,.8,.36,1) over 300ms spends 41 per cent of its time on the tail the
    * eye cannot see, against 52 for the curve it replaced, and finishes in three fifths of the
@@ -888,7 +889,6 @@
 *{box-sizing:border-box;}
 html,body{height:100%;}
 .pay-screen{padding:0;}
-.empty-detail{display:none;}
 
 body{
   margin:0;
@@ -997,7 +997,7 @@ body.view-code .codeview{
  * on hover the field's edge and Ambient's hover fill. One recipe, four uses: the sign-in link,
  * the back button, the rail chips and the copy buttons. The first ink, since they stand on the
  * mesh; a chip that is on is Ambient's pressed segment, the pill's own colours. */
-.signin,.back,.railbtn,.pill{
+.back,.railbtn,.pill{
   appearance:none;-webkit-appearance:none;
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
   min-height:var(--tap);
@@ -1011,7 +1011,7 @@ body.view-code .codeview{
   cursor:pointer;
   transition:color var(--t-fast),border-color var(--t-fast),background-color var(--t-fast),transform var(--t-fast);
 }
-.signin:hover,.back:hover,.railbtn:hover,.pill:hover:not(:disabled){
+.back:hover,.railbtn:hover,.pill:hover:not(:disabled){
   border-color:var(--amb-line-field);
   background-color:var(--amb-hover);
 }
@@ -1030,8 +1030,17 @@ body.view-code .codeview{
 /* The display above out-ranks the `hidden` attribute, so the JomPAY button on the thirteen
  * accounts without a biller code has to be taken away again here. */
 .pill[hidden]{display:none;}
-/* The sign-in link is for one person, and everyone else should be able to not notice it. */
-.signin{padding:8px 14px;font-size:var(--amb-text-caption);}
+/* THE OWNER'S DOOR (26 Dec 2026): a quiet link under the last row, words alone, for one person;
+ * everyone else should be able to not notice it. Its tap is whole, 44px each way. */
+.signin{
+  flex:none;order:1;align-self:flex-start;
+  display:inline-flex;align-items:center;
+  min-width:var(--tap);min-height:var(--tap);
+  margin-top:auto;padding:0 12px;
+  font-size:var(--amb-text-caption);font-weight:500;line-height:1.2;
+  color:var(--amb-ink-2);text-decoration:none;
+}
+.signin:hover{color:var(--amb-ink);text-decoration:underline;}
 
 /* THE RAIL FILTER WRAPS, and does not scroll sideways: the suite asserts overflow-x:auto
  * appears nowhere in this sheet. At 375px the four chips sit on one line anyway. */
@@ -1146,6 +1155,11 @@ body.view-code .codeview{
   padding:0 16px clamp(8px,2dvh,18px);
   text-align:center;
 }
+/* A PLATE STANDS AT THE TOP, its words under it (26 Dec 2026): the details are read and copied, so
+ * they come first and nothing pushes them down. A coin keeps the middle, where a camera meets it. A
+ * suspended account keeps the coin's room, since the notice is laid over it. */
+body:not([data-view="qr"]):not(.maintenance) .stage{justify-content:flex-start;padding-top:clamp(8px,2dvh,20px);}
+body:not([data-view="qr"]):not(.maintenance) .coinwrap{flex:0 0 auto;}
 
 /* UNDER MAINTENANCE. A well, laid OVER the coin rather than swapped in for it: the coin box
  * keeps its size or the zoom measures a zero rect and cancels without a word. Cross-faded by
@@ -1211,7 +1225,16 @@ body:not([data-view="qr"]) .coinbtn{display:none;}
 .goback{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;}
 .goback[hidden]{display:none;}
 .due .prow{border-bottom:0;}
-button.prow{cursor:pointer;transition:color var(--t-fast);}
+button.prow{position:relative;padding-right:var(--tap);cursor:pointer;transition:color var(--t-fast);}
+/* THE COPY MARK: two sheets, one over the other, on every value that copies and on no other line. */
+button.prow::before,button.prow::after{
+  content:"";position:absolute;top:50%;
+  width:11px;height:13px;border:1.5px solid var(--amb-ink-2);border-radius:3px;
+  transition:border-color var(--t-fast);
+}
+button.prow::before{right:8px;margin-top:-10px;}
+button.prow::after{right:12px;margin-top:-6px;background:var(--amb-surface);}
+button.prow:hover::before,button.prow:hover::after{border-color:var(--amb-ink);}
 button.prow:hover .pvalue{color:var(--amb-accent);}
 button.prow:active{transform:scale(.99);}
 button.prow:focus-visible{outline:2px solid var(--amb-accent);outline-offset:2px;border-radius:var(--r-sm);}
@@ -1399,7 +1422,7 @@ body.view-code .bar{animation:bar-in 240ms var(--ease) 30ms backwards;}
 }
 @media (forced-colors:active){
   .sky{display:none;}
-  .tile,.pill,.back,.railbtn,.signin{border-color:CanvasText;}
+  .tile,.pill,.back,.railbtn{border-color:CanvasText;}
   /* The rows' card keeps an outline of its own where colours are forced: a row draws only a
    * hairline over it, so the card's edge is the grid's (review L1, 21 Dec 2026). */
   .grid{outline:1px solid CanvasText;outline-offset:-1px;border-radius:var(--r);}
@@ -1414,7 +1437,9 @@ body.view-code .bar{animation:bar-in 240ms var(--ease) 30ms backwards;}
   .coinwrap{height:100%;width:auto;}
   .due{flex:1 1 240px;min-width:0;}
   .tools{position:absolute;right:14px;bottom:10px;}
-  .bar{position:absolute;top:4px;left:4px;padding:0;}
+  .codeview .bar{position:absolute;top:4px;left:4px;padding:0;}
+  body:not([data-view="qr"]):not(.maintenance) .stage{padding-top:0;}
+  .plate{min-width:300px;}
 }
 
 @media (orientation:portrait) and (max-height:520px){
@@ -1436,7 +1461,7 @@ body.view-code .bar{animation:bar-in 240ms var(--ease) 30ms backwards;}
   font-size:var(--amb-text-caption);font-weight:500;line-height:1;text-align:right;
   color:var(--amb-ink-3);pointer-events:none;
 }
-.grid::after{flex:none;margin-top:auto;padding-top:12px;}
+.grid::after{flex:none;order:2;margin-top:-28px;padding-bottom:16px;}
 .codeview::after{
   position:absolute;
   right:calc(env(safe-area-inset-right) + 16px);bottom:calc(env(safe-area-inset-bottom) + 8px);
@@ -1465,15 +1490,20 @@ body.view-code .bar{animation:bar-in 240ms var(--ease) 30ms backwards;}
     overflow:hidden;
   }
   .pay-screen > .pay-split::before{content:none;}
-  body.view-code .accounts,
-  body.view-list .codeview{opacity:1;visibility:visible;}
-  body.view-list .codeview .bar,
-  body.view-list .codeview .stage{visibility:hidden;}
-  .empty-detail{
-    position:absolute;inset:0;display:grid;place-items:center;
-    margin:0;color:var(--amb-ink-2);pointer-events:none;
+  body.view-code .accounts{opacity:1;visibility:visible;}
+  /* NOTHING OPEN, NOTHING EMPTY (26 Dec 2026): the list has both columns until an account is chosen, every
+   * account a card alike in the owner's order and none featured; choosing one gives the panes back. The
+   * code's column stays laid out under it, unseen, so the coin is measured and kept at its true size. */
+  .pay-split > .accounts,.pay-split > .codeview{grid-row:1;}
+  .pay-split > .codeview{grid-column:2;}
+  .pay-split > .accounts{width:100%;max-width:none;margin-inline:0;}
+  body.view-list .pay-split > .accounts{grid-column:1 / -1;}
+  body.view-list .grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+    align-content:start;gap:12px;
   }
-  body.view-code .empty-detail{display:none;}
+  body.view-list .pay-split .grid .tile.tile{min-width:0;height:88px;border:1px solid var(--amb-line);border-radius:var(--r);}
+  body.view-list .signin{grid-column:1 / -1;justify-self:start;margin-top:4px;}
 }
 
 @media print{
@@ -1499,20 +1529,23 @@ body.admin{overflow:auto;}
 }
 .manage .bar{justify-content:space-between;padding-left:0;padding-right:0;}
 .manage-intro{display:flex;flex-direction:column;gap:12px;}
-.who{font-size:var(--amb-text-caption);font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--amb-ink);}
+.who{min-width:0;font-size:var(--amb-text-caption);font-weight:500;color:var(--amb-ink);overflow-wrap:anywhere;}
 /* The one sentence on the page. It stands on the mesh, so it takes the first ink. */
 .hint{margin:0;font-size:var(--amb-text-subhead);line-height:1.5;color:var(--amb-ink);}
-.rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
+/* One list on one card, as the accounts stand on the public page: a hairline between rows, never a card a row. */
+.rows{
+  list-style:none;margin:0;padding:0;overflow:clip;
+  border:1px solid var(--amb-line);border-radius:var(--r);background:var(--amb-surface);
+}
 .row{
   display:flex;align-items:center;gap:10px;
-  min-height:var(--tap);
-  padding:6px 8px 6px 4px;
-  border:1px solid var(--amb-line);
-  border-radius:var(--r-sm);
+  min-height:56px;
+  padding:0 12px 0 4px;
   background:var(--amb-surface);
-  transition:border-color var(--t-fast),opacity var(--t-fast);
+  transition:background-color var(--t-fast);
 }
-.row.lift{border-color:var(--amb-line-field);}
+.row + .row{border-top:1px solid var(--amb-line);}
+.row.lift{background-color:var(--amb-well);}
 .row.off .rowdot{filter:grayscale(1);opacity:.6;}
 .row.off .rowname{color:var(--amb-ink-2);}
 .handle{
@@ -1529,14 +1562,28 @@ body.admin{overflow:auto;}
   font-size:var(--amb-text-subhead);font-weight:500;color:var(--amb-ink);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
-.switch{flex:0 0 auto;min-width:96px;}
-.switch[aria-pressed="true"]{border-color:var(--amb-line-field);}
-/* Ambient's save bar: its solid capsule colour across the foot, with a hairline along its top. */
+.rowsub{display:block;font-size:var(--amb-text-caption);font-weight:400;color:var(--amb-ink-2);}
+.rowsub:empty{display:none;}
+/* A switch: a track of 52 by 32 in a tap of 56 by 44, the knob at the end while the account shows. */
+.switch{
+  appearance:none;-webkit-appearance:none;
+  flex:0 0 auto;position:relative;
+  width:56px;min-height:var(--tap);padding:0;
+  border:0;background:none;cursor:pointer;
+}
+.switch::before,.switch::after{content:"";position:absolute;top:50%;border-radius:var(--pill);}
+.switch::before{left:2px;width:52px;height:32px;margin-top:-16px;background:var(--amb-well);border:1px solid var(--amb-line-field);transition:background-color var(--t-fast);}
+.switch::after{left:6px;width:24px;height:24px;margin-top:-12px;background:var(--amb-ink-2);transition:transform var(--t-fast),background-color var(--t-fast);}
+.switch[aria-checked="true"]::before{background:var(--amb-pill);border-color:transparent;}
+.switch[aria-checked="true"]::after{background:var(--amb-on-pill);transform:translateX(20px);}
+.switch:focus-visible{outline:2px solid var(--amb-ink);outline-offset:-2px;border-radius:var(--pill);}
+/* Ambient's save bar: its solid capsule colour across the foot, with a hairline along its top; what it
+ * holds stands on the list's own two edges, so Save is under the switches it saves. */
 .savebar{
   position:fixed;left:0;right:0;bottom:0;z-index:2;
   display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:12px calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 12px)
-          calc(env(safe-area-inset-left) + 16px);
+  padding:12px calc(env(safe-area-inset-right) + var(--bar-side)) calc(env(safe-area-inset-bottom) + 12px)
+          calc(env(safe-area-inset-left) + var(--bar-side));
   background:var(--amb-solid-capsule);
   border-top:1px solid var(--amb-line);
 }
@@ -1560,5 +1607,9 @@ body.admin{overflow:auto;}
     align-content:start;align-items:start;gap:32px;
     max-width:960px;
   }
-  .manage-intro{position:sticky;top:calc(env(safe-area-inset-top) + 8px);}
+  .manage{padding-top:calc(env(safe-area-inset-top) + 24px);padding-bottom:calc(env(safe-area-inset-bottom) + 24px);}
+  .manage-intro{position:sticky;top:calc(env(safe-area-inset-top) + 24px);}
+  /* Save beside the list, in view however far it scrolls */
+  .savebar{position:static;flex-direction:column;align-items:stretch;padding:8px 0 0;background:none;border:0;}
+  .manage .say{order:1;}
 }

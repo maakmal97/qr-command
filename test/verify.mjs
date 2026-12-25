@@ -850,9 +850,11 @@ section("2. The bundle carries the codes and nothing else");
     /el\.hidden = !on;/.test(appJs) && !/elGrid\.textContent = ""/.test(appJs));
 
   /* No account is featured. The layout may adapt to the device (owner, 17 Nov 2026). */
-  ok("every account is one row alike, named after its institution, and a tag is a sub-line",
+  /* Re-aimed 26 Dec 2026: a tagged row leads with its own name, the institution under it. */
+  ok("every account is one row alike, named after its institution, or by its own name where a tag tells two apart",
     !/ wide/.test(appJs) && !/\.tile\.wide\{/.test(cssCode) &&
-    /tx\.textContent = a\.bank \|\| a\.name;/.test(appJs) &&
+    /tx\.textContent = a\.tag \? a\.name : a\.bank \|\| a\.name;/.test(appJs) &&
+    /tg\.textContent = a\.bank \|\| a\.tag;/.test(appJs) &&
     /tg\.className = "tiletag"/.test(appJs));
   /* THE RAIL IS A MODE. It filters the list and decides what an opened account shows, it is
    * remembered, and an account reached by hash that is not on the current rail falls back to
@@ -867,6 +869,17 @@ section("2. The bundle carries the codes and nothing else");
     /if \(rail === "qr"\) \{[\s\S]{0,200}?paintFace\(el[\s\S]{0,300}?drawBadge\(el, a\);/.test(appJs) &&
     /function initialsOf\(name\)/.test(appJs) && /function drawBadge\(el, a\)/.test(appJs) &&
     /remember\("rail", id\);[\s\S]{0,600}?orderTiles\(\);\s*drawThumbs\(\);/.test(appJs));
+  {
+    /* What the rows and the badges say, off the shipped records: no two accounts read alike. */
+    const titles = shipped.map((c) => c.tag ? c.name : c.bank || c.name);
+    ok("no two accounts share a title, Touch 'n Go and Touch 'n Go Business included",
+      new Set(titles).size === titles.length && titles.includes("Touch 'n Go Business"), titles.join(", "));
+    const twins = shipped.filter((c) => shipped.some((d) => d !== c && d.brand === c.brand && d.bankMark === c.bankMark));
+    ok("two accounts with one mark in one colour wear it turned about, the tagged one on light",
+      twins.length === 2 && twins.filter((c) => c.tag).length === 1 &&
+      /g\.fillStyle = a\.tag \? "#f2f4f5" : a\.brand;/.test(appJs) &&
+      twins.every((c) => QRArt.colour.contrast(QRArt.colour.hex2rgb(c.brand), [242, 244, 245]) >= 4.5));
+  }
   /* THE BADGE'S MARK IS LIGHT unless the disc is too pale (owner, 17 Nov 2026): one number,
    * MARK_LIGHT_MIN, classifies every account. At the old 3:1 ATLAS and Setel took a dark mark. */
   {
@@ -875,7 +888,7 @@ section("2. The bundle carries the codes and nothing else");
     const dark = m ? shipped.filter((c) =>
       C.contrast(C.hex2rgb(c.brand), [242, 244, 245]) < Number(m[1])).map((c) => c.key) : null;
     ok("the badge marks are light on every disc but Maybank's yellow, by one threshold",
-      !!m && /function badgeInk\(brand\)/.test(appJs) && /var ink = badgeInk\(a\.brand\);/.test(appJs) &&
+      !!m && /function badgeInk\(brand\)/.test(appJs) && /var ink = a\.tag \? a\.brand : badgeInk\(a\.brand\);/.test(appJs) &&
       JSON.stringify(dark) === JSON.stringify(["maybank"]),
       "dark: " + JSON.stringify(dark));
   }
@@ -987,7 +1000,7 @@ section("2. The bundle carries the codes and nothing else");
   ok("the Transfer view shows the bank and the number, and JomPAY the biller code and both references",
     /id="plate"/.test(indexHtml) &&
     /function fillPlate\(a, v\)/.test(appJs) &&
-    /\["Bank", a\.bank\], \["Account", spaced\(a\.acct\), "account number"\]/.test(appJs) &&
+    /\["Bank", a\.bank, "bank"\]/.test(appJs) && /\["Account", spaced\(a\.acct\), "account number"\]/.test(appJs) &&
     /\["Biller code", a\.biller, "biller code"\], \["Ref-1", a\.ref1, "Ref-1"\], \["Ref-2", "-"\]/.test(appJs) &&
     /copyValue\(r\[3\] \|\| r\[1\], r\[2\]\)/.test(appJs));
   ok("the QR view is the coin alone, and the other views have no coin",
@@ -1124,12 +1137,43 @@ section("2. The bundle carries the codes and nothing else");
   ok("the number is embossed rather than printed: a shadow, a highlight and a face",
     /function emboss\(/.test(read(path.join(PUB, "qr-art.js"))) &&
     /rgba\(255,255,255,0\.42\)/.test(read(path.join(PUB, "qr-art.js"))));
-  ok("the digits are copied without the spacing that is only there to be read",
-    /String\(value\)\.replace\(\/\\s\+\/g, ""\)/.test(appJs));
+  {
+    /* the shipped copyValue, run: what lands on the clipboard */
+    const from = appJs.indexOf("  function copyValue(value, label) {"), to = appJs.indexOf("\n  }\n", from) + 4;
+    const got = [];
+    const copy = new Function("CODES", "idx", "down", "say", "tuck", "navigator", "document",
+      appJs.slice(from, to) + "\nreturn copyValue;")([{ key: "x" }], 0, () => false, () => {}, () => {},
+      { clipboard: { writeText: (v) => { got.push(v); return Promise.resolve(); } } }, {});
+    ["8888 0029 9586 8", "Touch 'n Go eWallet", "70.00", "INV-204"].forEach((v) => copy(v, "x"));
+    ok("a number is copied without the spacing that is only there to be read, and a name keeps its own",
+      JSON.stringify(got) === JSON.stringify(["8888002995868", "Touch 'n Go eWallet", "70.00", "INV-204"]), JSON.stringify(got));
+  }
+  /* THE POLISH OF 26 DEC 2026 (his yes to the list): the door, the plate, the empty column, Manage. */
+  ok("the door to /admin/ is one quiet link in the list's foot, never in its head",
+    (indexHtml.match(/href="\.\/admin\/"/g) || []).length === 1 &&
+    !/<div class="ahead">[\s\S]{0,200}?admin\//.test(indexHtml) &&
+    /<div class="grid"[^>]*>\s*(?:<!--[\s\S]*?-->\s*)?<a class="signin" id="door" href="\.\/admin\/">Sign in<\/a>/.test(indexHtml) &&
+    /if \(elDoor\) elGrid\.appendChild\(elDoor\);/.test(appJs) &&
+    /\.signin\{[^}]*min-width:var\(--tap\);min-height:var\(--tap\);/.test(cssCode) && !/\.signin\{[^}]*border:1px/.test(cssCode));
+  ok("a copy mark stands on every value that copies and on no plain line",
+    /button\.prow::before,button\.prow::after\{/.test(cssCode) && !/(^|[},])\s*\.prow::(before|after)/.test(cssCode));
+  ok("a plate stands at the top of its view, and a suspended account keeps the coin's room for its notice",
+    /body:not\(\[data-view="qr"\]\):not\(\.maintenance\) \.stage\{justify-content:flex-start;/.test(cssCode) &&
+    /body:not\(\[data-view="qr"\]\):not\(\.maintenance\) \.coinwrap\{flex:0 0 auto;\}/.test(cssCode));
+  ok("with nothing open the list has the whole width and no empty column says Select an account",
+    /body\.view-list \.pay-split > \.accounts\{grid-column:1 \/ -1;\}/.test(cssCode) && !/empty-detail|Select an account/.test(indexHtml + cssCode + appJs));
+  {
+    const admHtml = read(path.join(PUB, "admin", "index.html")), admJs = read(path.join(PUB, "admin.js"));
+    ok("Manage is one list of switches, each named, its state said to a reader, and Save stands with the words over it",
+      /setAttribute\("role", "switch"\)/.test(admJs) && /setAttribute\("aria-checked", String\(!off\)\)/.test(admJs) &&
+      /setAttribute\("aria-label", "Show " \+ a\.name\)/.test(admJs) && /\.row \+ \.row\{border-top:1px/.test(cssCode) &&
+      !/\.row\{[^}]*border:1px/.test(cssCode) &&
+      /class="hint">[\s\S]*id="save"[\s\S]*<ol class="rows"/.test(admHtml));
+  }
   ok("copying falls back to execCommand where the clipboard API is refused",
     /navigator\.clipboard\.writeText/.test(appJs) && /execCommand\("copy"\)/.test(appJs));
   ok("the copy never depends on the drawing: it reads the record, not a canvas",
-    /var digits = String\(value\)\.replace/.test(appJs) &&
+    /var digits = String\(value\);/.test(appJs) &&
     !/getImageData[\s\S]{0,80}(acct|ref1)/.test(appJs));
   /* ONE COPY PATH FOR BOTH RAILS. Written twice, the half that drifts is the JomPAY half,
    * because it belongs to the single account that has a biller code and so is the one nobody
@@ -1531,7 +1575,7 @@ section("2. The bundle carries the codes and nothing else");
     ok("a row with NO mark still draws its name, so a logoless bank is not a blank space",
       /rows\[r\]\.fit = layoutValue\(/.test(plateBody));
     ok("the full names survive for a screen reader, which cannot see a logo",
-      /\["Bank", a\.bank\]/.test(read(path.join(PUB, "app.js"))));
+      /\["Bank", a\.bank, "bank"\]/.test(read(path.join(PUB, "app.js"))));
   }
 
   /* NO FACE DRAWS THE ACCOUNT NUMBER, and this is the last one that did. Taking it off the
@@ -2599,7 +2643,7 @@ async function runApp(opts) {
   const first = rule(".tile:not(.tile:not([hidden]) ~ .tile)"), last = rule(".tile:not(:has(~ .tile:not([hidden])))");
   ok("the first row shown takes the card's top corners and draws no hairline", /border-top-color:transparent/.test(first) && /border-top-left-radius:var\(--r\)/.test(first) && /border-top-right-radius:var\(--r\)/.test(first), first);
   ok("the account on screen has its own mark, and hover only where a pointer hovers", /box-shadow:inset 3px 0 0 var\(--amb-accent\)/.test(rule(".tile[aria-current=\"true\"]")) && /@media \(hover:hover\)\{\s*\.tile:hover\{/.test(css) && !/(^|\})\s*\.tile:hover\s*,/.test(css), rule(".tile[aria-current=\"true\"]"));
-  ok("the list's head wraps, so a large title never runs under Sign in", /flex-wrap:wrap/.test(rule(".ahead")), rule(".ahead"));
+  ok("the list's head wraps, so a large title never runs past the screen", /flex-wrap:wrap/.test(rule(".ahead")), rule(".ahead"));
   ok("the last row shown takes the card's foot corners", /border-bottom-left-radius:var\(--r\)/.test(last) && /border-bottom-right-radius:var\(--r\)/.test(last), last);
 }
 

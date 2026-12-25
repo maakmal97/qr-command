@@ -55,7 +55,7 @@ Versions: `package.json` (wrangler, `@napi-rs/canvas`); `compatibility_date` in 
 
 ## Testing
 `test/verify.mjs`: the assertion count is printed by `npm test`; no network; decodes about a thousand renders per run; section 7 runs the shipped `app.js` against a stub page (timers and idle callbacks driven by hand).
-`test/responsive.cjs`: optional browser sweep using Playwright and its installed browsers; mocks
+`test/responsive.cjs`: optional browser sweep using Playwright and its installed browsers (`ENGINES=Chromium` runs one engine); mocks
 state and admin writes and checks the built `public/`.
 
 ## Finance vault plan (artifact)

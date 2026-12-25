@@ -39,9 +39,12 @@ Every number here is re-asserted by `npm test`.
 
 - **One face since 25 Aug 2026**: `drawBack`, `drawMark`, the flip and PayNet's artwork are
   removed completely, asserted as complete.
-- **`fillPlate()`** writes a plate into `#plate` from the record: BANK and ACCOUNT (spaced in
-  fours, RECEIVER when `holder` is set) on Transfer; BILLER CODE, REF-1 and REF-2 `-` on
-  JomPAY. The toast names the label.
+- **`fillPlate()`** writes a plate into `#plate` from the record: BANK, TYPE where a `tag` tells
+  two accounts apart, ACCOUNT (spaced in fours) and RECEIVER when `holder` is set on Transfer;
+  BILLER CODE, REF-1 and REF-2 `-` on JomPAY. The toast names the label. Since 26 Dec 2026 a
+  plate stands at the top of its view with its words under it, and every value that copies wears a
+  copy mark (`button.prow::before`/`::after`); bank and receiver copy too. `copyValue()` drops
+  the spacing of a number and keeps a name's.
 - **A rail is derived**: `qr` = payload, `transfer` = bank and number, `jompay` = biller code
   and Ref-1. An account reached by hash that is not on the chosen rail shows the first rail it
   is on. `body[data-view]` switches the coin and the plate; only a coin flies, a plate fades in.
@@ -67,8 +70,9 @@ Every number here is re-asserted by `npm test`.
   browser pane because the site's bot protection refuses curl. Both Touch 'n Go accounts share
   `tng`.
 - **`bank`** is the institution's name as the DuitNow list has it (the member code the store
-  keeps as `mid`; Touch 'n Go and Touch 'n Go Business share 890053, told apart by the `tag`
-  sub-line). The chip row wraps and `overflow-x:auto` is asserted absent.
+  keeps as `mid`; Touch 'n Go and Touch 'n Go Business share 890053). A row with a
+  `tag` leads with its own `name`, the institution under it, and its badge is turned about, the
+  brand on light, so the two rows differ at a glance (26 Dec 2026). The chip row wraps and `overflow-x:auto` is asserted absent.
 
 ## Suspended accounts, and following the build
 
@@ -92,8 +96,10 @@ Every number here is re-asserted by `npm test`.
 - **The Access application** is Self-hosted, domain the workers.dev host, path `admin`, policy
   Allow for the owner's address.
 - `src/app/admin.html` ships as `public/admin/index.html`; `admin.js` is stamped, never
-  precached. Rows drag by the handle or move with the arrow keys; Hidden/Shown per row; one
-  Save. The public page's `Sign in` is a plain link to `/admin/`.
+  precached. Rows stand on one card (26 Dec 2026), drag by the handle or move with the
+  arrow keys, each with one switch (`role="switch"`, `Hidden` under the name while off); one Save,
+  a bar at the foot on the list's own edges, under the page's words from 960 px. The public page's
+  `Sign in` is a quiet link to `/admin/` under the last row (`#door`, kept there by `orderTiles()`).
 - **Retired with the laptop master (8 Sep 2026):** `maintenance.py`, `push_kv`,
   `deploy_runner.py`, the laptop's design sync (not today's `tools/designsync.mjs`),
   `QR_MASTER`. Nothing deploys after a state change.
@@ -107,9 +113,10 @@ Every number here is re-asserted by `npm test`.
   `decorative: true` exactly once and drawn together at startup.
 - The light is Ambient's mesh (`.sky`, gradients, no filter), moved by the mood of the hour (17 Nov 2026); the coin transitions `transform`
   only with `will-change`; a step pre-renders offscreen.
-- Equal 72 px rows show the institution and its `tag`; no account is featured. The list is
-  centred at medium widths. From 960 px wide and 640 px high, Ambient's panes keep it beside
-  the selected detail; shorter screens keep the single-screen flow. A landscape phone places
+- Equal 72 px rows show the institution, or a tagged account's own name over it; no account is featured. The list is
+  centred at medium widths. From 960 px wide and 640 px high, with nothing open the
+  list has the whole width, every account a card alike in the owner's order (26 Dec 2026), the code's
+  column laid out unseen under it so the coin keeps its size; an account chosen gives Ambient's panes; shorter screens keep the single-screen flow. A landscape phone places
   the detail beside the code, while a very short portrait screen scrolls the detail.
   `orderTiles()` renumbers `--i`; `.accounts` adds the safe-area insets back with `calc()`;
   closing scrolls the tile into view with `block:"nearest"`; `.tiledot` is
