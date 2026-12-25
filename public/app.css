@@ -1440,6 +1440,13 @@ body.view-code .bar{animation:bar-in 240ms var(--ease) 30ms backwards;}
   .codeview .bar{position:absolute;top:4px;left:4px;padding:0;}
   body:not([data-view="qr"]):not(.maintenance) .stage{padding-top:0;}
   .plate{min-width:300px;}
+  /* the details alone, with no amount beside them: they stand in the middle, the line that says how to copy right
+   * under them, as on an upright phone (26 Dec 2026) */
+  body:not([data-view="qr"]):not(.maintenance) .stage:not(:has(.due:not([hidden]))):not(:has(.goback:not([hidden]))){
+    flex-direction:column;justify-content:flex-start;gap:12px;padding:56px 14px 8px;
+  }
+  body:not([data-view="qr"]):not(.maintenance) .stage:not(:has(.due:not([hidden]))):not(:has(.goback:not([hidden]))) > .coinwrap{height:auto;flex:none;}
+  body:not([data-view="qr"]):not(.maintenance) .stage:not(:has(.due:not([hidden]))):not(:has(.goback:not([hidden]))) > .tools{position:static;}
 }
 
 @media (orientation:portrait) and (max-height:520px){

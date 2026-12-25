@@ -872,6 +872,9 @@ section("2. The bundle carries the codes and nothing else");
   {
     /* What the rows and the badges say, off the shipped records: no two accounts read alike. */
     const titles = shipped.map((c) => c.tag ? c.name : c.bank || c.name);
+    { const adm = read(path.join(REPO, "src/app/admin.js"));
+      ok("Manage names an account by the public list's own title, in its row, its handle and its switch",
+        /var title = a\.tag \? a\.name : a\.bank \|\| a\.name;/.test(adm) && /name\.textContent = title;/.test(adm) && /"Move " \+ title/.test(adm) && /"Show " \+ title/.test(adm)); }
     ok("no two accounts share a title, Touch 'n Go and Touch 'n Go Business included",
       new Set(titles).size === titles.length && titles.includes("Touch 'n Go Business"), titles.join(", "));
     const twins = shipped.filter((c) => shipped.some((d) => d !== c && d.brand === c.brand && d.bankMark === c.bankMark));
