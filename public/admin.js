@@ -60,11 +60,13 @@
       li.className = "row";
       li.dataset.key = key;
       li.style.setProperty("--dot", a.brand);
+      // the public list's own title, so one account has one name on both pages
+      var title = a.tag ? a.name : a.bank || a.name;
 
       var h = document.createElement("button");
       h.type = "button";
       h.className = "handle";
-      h.setAttribute("aria-label", "Move " + a.name + ". Drag, or use the arrow keys.");
+      h.setAttribute("aria-label", "Move " + title + ". Drag, or use the arrow keys.");
       h.textContent = "≡";
 
       var dot = document.createElement("span");
@@ -73,7 +75,7 @@
 
       var name = document.createElement("span");
       name.className = "rowname";
-      name.textContent = a.name;
+      name.textContent = title;
 
       // the state in a word under the name, only while it is off: a switch alone is a colour
       var sub = document.createElement("span");
@@ -85,7 +87,7 @@
       sw.type = "button";
       sw.className = "switch";
       sw.setAttribute("role", "switch");
-      sw.setAttribute("aria-label", "Show " + a.name);
+      sw.setAttribute("aria-label", "Show " + title);
       li.sw = sw;
 
       li.appendChild(h);
