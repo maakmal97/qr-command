@@ -20,7 +20,7 @@ self.QR_CODES = [
     "ring": "",
     "biller": "",
     "ref1": "",
-    "note": "Not from HSBC, Alliance Bank or AEON Bank."
+    "note": "DuitNow only. Not from Alliance Bank, MBSB Bank or Citibank."
   },
   {
     "key": "maybank",
@@ -261,4 +261,4 @@ self.QR_CODES = [
     "note": ""
   }
 ];
-self.QR_BUILD = "8bfee1cfeae7";
+self.QR_BUILD = "9c4c149c7b5a";
