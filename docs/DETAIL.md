@@ -137,6 +137,9 @@ async () => {
 
 4. `npx wrangler r2 object delete qr-vault/deploy-tmp-money-qr.json --remote`.
 
+First walked on 27 Dec 2026 with 2.2.5: the connector was asked for the six changed files and took them, and a later session's deploy was asked
+for none. For about two minutes after a deploy some of Cloudflare's edges still serve the page before it: read back again before calling it wrong.
+
 ## Motion and layout
 
 - Two tiers: `--dur`/`--ease` 300 ms `cubic-bezier(.22,.8,.36,1)` for screens, zoom and flip;
