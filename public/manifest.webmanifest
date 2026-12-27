@@ -1,6 +1,6 @@
 {
-  "name": "Salt QR",
-  "short_name": "Salt QR",
+  "name": "Money QR",
+  "short_name": "Money QR",
   "description": "Payment codes, drawn on the device.",
   "start_url": "./",
   "scope": "./",

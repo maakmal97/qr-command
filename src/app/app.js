@@ -821,7 +821,7 @@
     document.body.className = "view-list" + (fresh ? " fresh" : "");
     idx = -1;
     for (var k = 0; k < tiles.length; k++) tiles[k].setAttribute("aria-current", "false");
-    document.title = "Salt QR";
+    document.title = "Money QR";
   }
 
   function showCode(i, pre) {

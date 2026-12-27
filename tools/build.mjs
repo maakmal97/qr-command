@@ -538,8 +538,8 @@ write(path.join(PUB, "sw.js"),
     .replace("__SHELL__", JSON.stringify(SHELL, null, 2)));
 
 write(path.join(PUB, "manifest.webmanifest"), JSON.stringify({
-  name: "Salt QR",
-  short_name: "Salt QR",
+  name: "Money QR",
+  short_name: "Money QR",
   description: "Payment codes, drawn on the device.",
   start_url: "./",
   scope: "./",

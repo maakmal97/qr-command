@@ -1,4 +1,4 @@
-# Salt QR: how the rules are built
+# Money QR: how the rules are built
 
 `CLAUDE.md` carries the rules; this file carries the mechanism and the measured numbers behind
 them, moved out on 16 Sep 2026 under the root token test. Read on demand. `docs/NOTES.md`
@@ -146,7 +146,7 @@ The laptop master's `edit.html` missed the standard and was fixed 2 Sep 2026.
 | `src/app/sw.js` | Service worker template; `__BUILD__` and `__SHELL__` stamped by the build |
 | `src/vendor/qrcode.js` | The encoder, copied from the retired laptop master unchanged |
 | `tools/vectorise.mjs` | Bitmap logo in, path data out; run by hand when a mark is added |
-| `tools/icons.mjs` | The app's own icon set, a code's eye in white on a disc of Ambient's glass over Lagoon's mesh (owner's pick "Glass", 16 Dec 2026; the Salt coin before), written into `public/` by hand; the build does not touch the PNGs. Salt Counter, Salt Admin and Salt Desk carry the same recipe on their own moods (salt-command `tools/app-icons.mjs`). Home screen, manifest and tab all say "Salt QR" (owner, 16 Dec 2026; the tab was "QR" from 24 Oct 2026, the app "QR Command" from 15 Sep 2026, "Pay" before) |
+| `tools/icons.mjs` | The app's own icon set, a code's eye in white on a disc of Ambient's glass over Lagoon's mesh (owner's pick "Glass", 16 Dec 2026; the Salt coin before), written into `public/` by hand; the build does not touch the PNGs. Ambient draws it, from one recipe for every app (`scripts/app-icons.mjs` there, since 27 Dec 2026); this tool only asks for it. Home screen, manifest and tab all say "Money QR" (owner, 27 Dec 2026, with Money Vault as its pair; "Salt QR" from 16 Dec 2026, the tab "QR" from 24 Oct 2026, the app "QR Command" from 15 Sep 2026, "Pay" before) |
 | `tools/build.mjs` | `data/accounts.json` in, `public/` out, with the leak check and the disclosure |
 | `public/marks.js` | Every traced mark in one file |
 | `test/verify.mjs` | The whole suite, no network, no browser |

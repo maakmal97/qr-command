@@ -1,4 +1,4 @@
-# Salt QR
+# Money QR
 
 No en dashes in files, code and copy either. Mechanism and
 measured numbers: `docs/DETAIL.md`.
