@@ -7,7 +7,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { blake3 } from "@noble/hashes/blake3.js";
 const REPO = path.resolve(import.meta.dirname, ".."), PUB = path.join(REPO, "public"), [live, out] = process.argv.slice(2);
-const TYPE = { html: "text/html", js: "text/javascript", css: "text/css", json: "application/json", png: "image/png", webmanifest: "application/manifest+json" };
+const TYPE = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", json: "application/json", png: "image/png", webmanifest: "application/manifest+json" };
 const git = (...a) => execFileSync("git", ["-C", REPO, ...a], { encoding: "utf8" }).trim();
 if (!live || !out) throw new Error("usage: node tools/cloudpack.mjs <the live commit> <out.json>");
 if (git("status", "--porcelain", "--", "public")) throw new Error("public/ is not what is committed");

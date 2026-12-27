@@ -362,8 +362,9 @@ function auditPublic(doc, codes, V) {
    * the same bytes as the name, so the stem check below still catches a key derived from a
    * person. */
   const squashOf = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const ownNames = [doc.payee, ...(doc.owners || []).flatMap((o) => [o && o.name, o && o.legal])].map(squashOf).filter(Boolean);   // a short name has no stem
   const person = codes.filter((c) => c.holder &&
-    stems.some((st) => squashOf(c.holder).includes(st)));
+    (stems.some((st) => squashOf(c.holder).includes(st)) || ownNames.includes(squashOf(c.holder))));
   if (person.length) {
     die("the holder on " + person.map((c) => c.key).join(", ") + " is the payee or an owner. " +
         "A holder names the BENEFICIARY of an account, which for a code-less account is normally " +
@@ -450,10 +451,11 @@ function auditPublic(doc, codes, V) {
   // handler attribute (onclick and its kin), which the policy drops without a word.
   for (const page of ["index.html", "admin/index.html"]) {
     const html = read(path.join(PUB, page));
+    const bare = html.replace(/=\s*(?:"[^"]*"|'[^']*')/g, "=''");   // quoted values emptied, so a > or a quote inside one hides nothing
     if (/<script(?![^>]*\bsrc=)[^>]*>[\s\S]*?\S[\s\S]*?<\/script>/i.test(html)) die(page + " has an inline script; the CSP forbids it");
     if (/<style[^>]*>[\s\S]*?\S[\s\S]*?<\/style>/i.test(html)) die(page + " has an inline style block; the CSP forbids it");
-    if (/<[a-z](?:[^>"']|"[^"]*"|'[^']*')*?\sstyle\s*=/i.test(html)) die(page + " has an inline style attribute; the CSP forbids it: use a class");
-    if (/<[a-z](?:[^>"']|"[^"]*"|'[^']*')*?\son[a-z]+\s*=/i.test(html)) die(page + " has an inline handler attribute; the CSP forbids it: add the listener in the script");
+    if (/<[a-z][^>]*[\s/"']style\s*=/i.test(bare)) die(page + " has an inline style attribute; the CSP forbids it: use a class");
+    if (/<[a-z][^>]*[\s/"']on[a-z]+\s*=/i.test(bare)) die(page + " has an inline handler attribute; the CSP forbids it: add the listener in the script");
   }
 
   return files.map(rel);

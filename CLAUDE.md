@@ -19,8 +19,8 @@ Numbers are fixed: `test/verify.mjs` cites rule 4; `docs/DETAIL.md` cites rule 7
    reimplemented.
 4. **The bundle's field list is fixed and closed** (current count and names: `MEMORY.md`).
    Owner, group and DuitNow member number stay in the repo, never shipped. Build and suite
-   search `public/` for the names and the member numbers, and assert every account number IS
-   there; the owner id and the group are held back by the closed list alone. A new field is
+   search `public/` for the names and the member numbers, and the suite asserts every account
+   number IS there; the owner id and the group are held back by the closed list alone. A new field is
    added in `SHIP` in `tools/build.mjs` and nowhere else.
    - `acct` ships, by his decision: every account number is readable by anyone with the
      address. The build prints that disclosure on every run.
@@ -105,8 +105,8 @@ Read the note at the top of the file first; `npm test` re-asserts every number.
   `maintenance` flag. A failed fetch, or an answer that is not a whole state (`{}` is not one),
   leaves the override untouched, so clearing the KV value resets no phone that has read one: only
   a save does. Only booleans on known keys, and only known keys in the order, are trusted.
-- `/state.json`, `/admin/`, `/api/` and `/rev.json` are `no-store` and bypassed by the service
-  worker. **An open page follows the build:** `followBuild()` reloads when `/rev.json`'s id is not
+- `/state.json` and `/api/` are `no-store`, `/admin/` and `/rev.json` `no-cache`, and the service
+  worker bypasses all four. **An open page follows the build:** `followBuild()` reloads when `/rev.json`'s id is not
   `QR_BUILD`, three tries a build at most and a minute apart, each remembered first, so never a
   loop; where storage is refused it never reloads, and the page takes the new build on its next open.
   **State is re-read on open, on return to the front and every 15 s while the page shows** (his
@@ -217,7 +217,7 @@ and with the Cloudflare connector on. Without either, say so and stop.
 3. `npm run deploy`, alone, with five minutes to run in. It builds, tests, finds nothing to upload and does the rest. The build keeps
    the time in `rev.json` until the build itself changes, so nothing is owed to `main` afterwards.
 4. `npm run live`: the live site against what is committed, headers, files and codes. Then `/state.json` as it was, and `/admin/`,
-   signed out, still sent to Cloudflare Access. `X-Robots-Tag` alone keeps the address out of a search index.
+   signed out, still sent to Cloudflare Access. `X-Robots-Tag`, and the robots meta on the two pages, keep the address out of a search index.
 
 ## Deliberately not here
 

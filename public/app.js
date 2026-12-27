@@ -112,7 +112,12 @@
     var box = elBtn.parentNode;
     var safe = self.QRArt.DEFAULTS.safePhysicalPx;
     var cap = Math.max(520, Math.ceil(safe / (self.devicePixelRatio || 1)));
+    /* Measured as the coin's own view, whatever stands there now: laid out for a plate the box has no height, and the first coin after a
+     * load or a look at Transfer was drawn at 160, as the plain code. */
+    var held = document.body.getAttribute("data-view");
+    if (held !== "qr") document.body.setAttribute("data-view", "qr");
     var size = Math.max(160, Math.floor(Math.min(cap, box.clientWidth, box.clientHeight)));
+    if (held !== "qr") document.body.setAttribute("data-view", held || "");
     // Only write when it has actually changed. Writing every paint made each redraw a forced
     // reflow as well, which is the last thing wanted in the middle of an animation.
     if (size !== lastFit) {
@@ -824,6 +829,8 @@
 
   function showList() {
     if (document.body.className.indexOf("view-list") >= 0) return;
+    if (document.body.classList.contains("maintenance")) say("");   // a reader's line, never seen as the view fades
+    if (tiles[idx]) tiles[idx].scrollIntoView({ block: "nearest", inline: "nearest" });   // the phone's own back lands here too
     document.body.className = "view-list" + (fresh ? " fresh" : "");
     idx = -1;
     for (var k = 0; k < tiles.length; k++) tiles[k].setAttribute("aria-current", "false");
@@ -853,6 +860,7 @@
   function open(i) {
     if (i === idx && document.body.className.indexOf("view-code") >= 0) return;
     var from = still() ? null : rectOf(thumbOf(i));
+    fillDue(CODES[i]);   // before the coin is measured: the rows a payer's link left take its room
     var pre = still() ? null : prerender(i);
 
     if (document.body.className.indexOf("view-code") >= 0) {

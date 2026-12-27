@@ -113,7 +113,7 @@ the files instead, and wrangler then finds nothing left to send.
 1. `npm i --no-save @noble/hashes`, then `node tools/cloudpack.mjs <the live commit> <a file in the scratch folder>`: every file of
    `public/` under wrangler's own hash, and the changed ones in base64. Wrangler carries its BLAKE3 inside itself and lends it to nobody.
 2. `npx wrangler r2 object put qr-vault/deploy-tmp-money-qr.json --file <that file> --remote`. Money QR has no bucket: this one is
-   Money Vault's, borrowed for a minute, and the object holds only what the site serves to anyone.
+   Money Vault's, borrowed for a minute, and the object holds only the site's files: the admin page's markup is among them, and no data of his that the site does not serve.
 3. In the connector's `execute`, this, which must answer `done: true`. Each hash is the part's name and its file name, with the file's own
    type. `missing` means the commit given in step 1 was not the live one.
 

@@ -31,10 +31,10 @@ jobs:
         with:
           node-version: '26'
           cache: npm
-      # Names and counts only: the text of a difference in data.js would put the accounts in the log.
+      # Names and counts only: the text of a difference in data.js, or the build's own words, would put the accounts in the log.
       - name: public/ is the build of src/ and data/
         run: |
-          node tools/build.mjs > /dev/null
+          node tools/build.mjs > /dev/null 2>&1 || { echo "::error::the build refuses the store or the sources: run npm run build to read why"; exit 1; }
           git add -A public
           git diff --cached --exit-code --stat -- public || { echo "::error::public/ is not the build of src/ and data/: run npm run build and commit public/"; exit 1; }
       - run: npm ci
