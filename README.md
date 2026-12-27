@@ -55,7 +55,7 @@ still works, instantly.
 
 Two different jobs since 8 Sep 2026.
 
-**Hiding an account or arranging the tiles** is done on the site: tap `Sign in` top right,
+**Hiding an account or arranging the tiles** is done on the site: tap `Sign in` under the last account,
 pass Cloudflare Access, drag and switch, Save. No deploy.
 
 **Adding or removing an account** is an edit to `data/accounts.json` in this repo (the
@@ -89,7 +89,7 @@ Two things follow, and the second is the one worth knowing:
 - Your owner ids, your groups and the DuitNow member numbers are dropped at build time and never
   leave this repository. The build reads the bundle back and searches it for the names and the
   member numbers, and the suite does so again; the owner ids and the groups are held back by the
-  closed list of fields alone.
+  closed list of fields alone. A member number still stands inside its own code.
 - **The codes themselves still carry your name.** A DuitNow payload is an EMVCo string with the
   account-holder name as a mandatory field, and for some of them the account number is
   in there in the clear too (the build prints how many on every run). Anyone who scans a code sees those in their banking app before they

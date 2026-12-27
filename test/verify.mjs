@@ -45,6 +45,8 @@ function ok(what, cond, detail) {
   return false;
 }
 const section = (s) => console.log("\n" + s);
+// a page with every quoted value emptied, so a > or a quote inside one hides no attribute after it
+const bareTags = (html) => html.replace(/=\s*(?:"[^"]*"|'[^']*')/g, "=''");
 
 /* -------------------------------------------------------------- shared fixtures */
 
@@ -1349,9 +1351,9 @@ section("2. The bundle carries the codes and nothing else");
   ok("index.html has no inline script",
     !/<script(?![^>]*\bsrc=)[^>]*>[\s\S]*?\S[\s\S]*?<\/script>/i.test(indexHtml));
   ok("index.html has no inline style block or style attribute",
-    !/<style[^>]*>[\s\S]*?\S[\s\S]*?<\/style>/i.test(indexHtml) && !/<[a-z](?:[^>"']|"[^"]*"|'[^']*')*?\sstyle\s*=/i.test(indexHtml));
+    !/<style[^>]*>[\s\S]*?\S[\s\S]*?<\/style>/i.test(indexHtml) && !/<[a-z][^>]*[\s/"']style\s*=/i.test(bareTags(indexHtml)));
   ok("index.html has no handler attribute: the policy would drop it without a word",
-    !/<[a-z](?:[^>"']|"[^"]*"|'[^']*')*?\son[a-z]+\s*=/i.test(indexHtml));
+    !/<[a-z][^>]*[\s/"']on[a-z]+\s*=/i.test(bareTags(indexHtml)));
   ok("index.html carries no account data of its own",
     !/payload|QR_CODES\s*=/.test(indexHtml));
 }
@@ -1483,7 +1485,8 @@ section("2. The bundle carries the codes and nothing else");
     .map((v) => String(v || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12))
     .filter((v) => v.length === 12);
   const squash = (v) => String(v || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-  const personal = names.filter((n) => personStems.some((st) => squash(n).includes(st)));
+  const ownNames = [doc.payee, ...(doc.owners || []).flatMap((o) => [o && o.name, o && o.legal])].map(squash).filter(Boolean);   // a short name has no stem
+  const personal = names.filter((n) => personStems.some((st) => squash(n).includes(st)) || ownNames.includes(squash(n)));
   ok("no published beneficiary name is the owner or the payee",
     personStems.length > 0 && personal.length === 0, personal.join(", "));
 
@@ -2067,9 +2070,9 @@ section("5. The service worker's guards");
   ok("admin/index.html has no inline script",
     !/<script(?![^>]*\bsrc=)[^>]*>[\s\S]*?\S[\s\S]*?<\/script>/i.test(adminHtml));
   ok("admin/index.html has no inline style block or style attribute",
-    !/<style\b/i.test(adminHtml) && !/<[a-z](?:[^>"']|"[^"]*"|'[^']*')*?\sstyle\s*=/i.test(adminHtml));
+    !/<style\b/i.test(adminHtml) && !/<[a-z][^>]*[\s/"']style\s*=/i.test(bareTags(adminHtml)));
   ok("admin/index.html has no handler attribute: the policy would drop it without a word",
-    !/<[a-z](?:[^>"']|"[^"]*"|'[^']*')*?\son[a-z]+\s*=/i.test(adminHtml));
+    !/<[a-z][^>]*[\s/"']on[a-z]+\s*=/i.test(bareTags(adminHtml)));
   ok("admin/index.html stamps its assets with this build",
     (adminHtml.match(/\?v=([a-f0-9]{12})/g) || []).length >= 3 &&
     adminHtml.split("?v=").slice(1).every((s) => s.startsWith(rev.id)));
@@ -2640,6 +2643,13 @@ async function runApp(opts) {
       got.every((g) => !/false/.test(g)), got.join(" | "));
     ok("and the notice itself is not hidden from a reader: the stylesheet takes it out of the page while nothing is suspended",
       /<div class="maint" id="maint">/.test(indexHtml) && /\.maint\{[^}]*visibility:hidden;/.test(read(path.join(PUB, "app.css"))));
+    ok("and the reader's line is not drawn a second time under the notice",
+      /body\.maintenance \.say\{[^}]*opacity:0;/.test(read(path.join(PUB, "app.css"))));
+    const app = await runApp();
+    await app.openKey(J.key + "/qr"); app.served(suspend(J.key)); await app.advance(15000);
+    const told = app.document.getElementById("say").textContent;
+    await app.openKey("");
+    ok("and leaving a suspended account takes the line with it", told === telling && app.document.getElementById("say").textContent === "");
   }
 
   /* Q1 (owner, 19 Oct 2026): each live code is drawn once in idle time and kept. */

@@ -236,6 +236,60 @@ async function checkInteractions(browser, base) {
   } finally { state.maintenance.maybank = false; await context.close(); }
 }
 
+/* With motion on, as a phone has it: the first account opened after a load, and the first after a look at Transfer, is the coin at the
+ * size it stays, never the small plain code; a suspended one left shows no line meant for a reader; the phone's own back finds the row. */
+async function checkFirstOpen(browser, base, width, height) {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, reducedMotion: "no-preference" });
+  const page = await context.newPage(), at = `first open at ${width}`;
+  const list = () => page.waitForFunction(() => document.body.classList.contains("view-list") && !location.hash);
+  const coin = async () => {
+    await page.waitForFunction(() => document.body.classList.contains("view-code"));
+    await page.waitForTimeout(700);
+    return page.evaluate(() => { const b = document.querySelector("#coinbtn"); return { size: b.offsetWidth, plain: b.classList.contains("plainmode") }; });
+  };
+  try {
+    await page.goto(base + "/");
+    await list();
+    const tiles = page.locator("#grid .tile:visible");
+    await tiles.nth(0).click();
+    const first = await coin();
+    await page.locator("#back").click(); await list();
+    await tiles.nth(1).click();
+    const second = await coin();
+    await page.locator("#back").click(); await list();
+    await page.getByRole("button", { name: /Transfer/ }).click();
+    await tiles.nth(0).click();
+    await page.waitForFunction(() => document.querySelectorAll("#plate .prow").length > 0);
+    await page.locator("#back").click(); await list();
+    await page.getByRole("button", { name: /^QR/ }).click();
+    await tiles.nth(2).click();
+    const after = await coin();
+    assert.deepEqual([first, after], [second, second], `${at}: the first coin, and the first after Transfer, are drawn as the second is`);
+    assert.equal(second.plain, false, `${at}: a coin, not the plain code`);
+    await page.locator("#back").click(); await list();
+
+    if (width < 960) {
+      await page.setViewportSize({ width, height: 420 });
+      const last = tiles.last();
+      await last.click(); await coin();
+      await page.evaluate(() => { for (const e of document.querySelectorAll("*")) if (e.scrollTop) e.scrollTop = 0; });
+      await page.goBack(); await list();
+      const r = await last.boundingBox();
+      assert(r.y >= 0 && r.y + r.height <= 421, `${at}: the phone's own back brings the row back into view: ${JSON.stringify(r)}`);
+      await page.setViewportSize({ width, height });
+    }
+
+    state.maintenance.maybank = true;
+    await page.goto(base + "/");
+    await list();
+    await page.waitForTimeout(400);
+    await page.locator("#grid .tile:visible", { hasText: "Maybank" }).first().click();
+    await page.waitForFunction(() => /under maintenance/.test(document.querySelector("#say").textContent));
+    await page.goBack(); await list();
+    assert.equal(await page.locator("#say").textContent(), "", `${at}: the reader's line is gone as the view leaves`);
+  } finally { state.maintenance.maybank = false; await context.close(); }
+}
+
 async function checkNoScript(browser, base) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
   try {
@@ -258,6 +312,8 @@ async function main() {
       try {
         for (const size of sizes) await checkSize(browser, base, size);
         await checkInteractions(browser, base);
+        await checkFirstOpen(browser, base, 390, 844);
+        await checkFirstOpen(browser, base, 1180, 820);
         await checkNoScript(browser, base);
         console.log(`${name}: ${sizes.length} sizes and interactions passed`);
       } finally { await browser.close(); }
