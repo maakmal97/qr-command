@@ -261,4 +261,4 @@ self.QR_CODES = [
     "note": ""
   }
 ];
-self.QR_BUILD = "ee5c15da53e0";
+self.QR_BUILD = "ba1ba19730ca";

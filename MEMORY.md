@@ -1,4 +1,9 @@
-# Salt QR: current facts
+# Money QR: current facts
+
+## The name
+Money QR since 27 Dec 2026 (his choice, with Money Vault as its pair; Salt QR before, so an older record says that), on the home screen, the
+manifest and the tab. The repository, the Worker and the "Salt / QR" Access application keep their names. An icon already on a home screen
+keeps its old name until it is removed and added again.
 
 ## What this is
 The payment-QR consolidator on the phone: a Cloudflare Worker serving a static bundle built
@@ -28,7 +33,7 @@ reads on the Transfer view, carried to Salt Counter by its paysync).
 Ambient since 17 Nov 2026 (salt-ds until then): the repository `ambient-ds`, its `src/tokens.css` and `ambient.css`,
 pulled whole and locked by `tools/designsync.mjs` (Ambient's `consumer/designsync.mjs`). Where the
 checkout does not stand beside this one, set `AMBIENT_DS`. The version and commit pulled are in `tools/ambient.lock.json`
-(0.7.88 on 27 Dec 2026: Flare's accent is an orchid, no longer a hot pink; the rest of what it added is drawn nowhere in this app). The
+(0.7.90 on 27 Dec 2026, which draws this app's icon; since 0.7.88 Flare's accent is an orchid, no longer a hot pink). The
 suite counts every accent the app draws, each with its ground, and a focus ring that can fall on the sky is the first ink. The public page uses Ambient's shell, split panes, codeframe and plate; the admin
 uses the app's own controls. Carried: `ambient.css` and `hour.js`; not yet `ambient.js`, `icons.svg`.
 The mood clock is Ambient's `hour.js` (since 0.7.52, replacing this app's `mood.js`): `<html>` carries

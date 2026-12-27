@@ -2056,16 +2056,16 @@ section("6. One build id, everywhere");
     [...new Set(inHtml)].join(", ") + " vs " + rev.id);
   ok("index.html has no unstamped local script or stylesheet",
     !/(?:src|href)="\.\/(?!favicon|apple-touch|manifest)[^"?]+\.(?:js|css)"/.test(indexHtml));
-  /* his word of 16 Dec 2026: the tab is titled Salt QR (it was QR from 24 Oct 2026), and its icon has no black ground */
+  /* his choice of 27 Dec 2026: Money QR, with Money Vault as its pair (Salt QR from 16 Dec 2026, QR from 24 Oct 2026); and the tab's icon has no black ground */
   const adminHtml = read(path.join(PUB, "admin", "index.html"));
-  ok("the tab is titled Salt QR, and the list sets the same title when it returns to it",
-    /<title>Salt QR<\/title>/.test(indexHtml) && !/<title>QR<\/title>/.test(indexHtml) && /document\.title = "Salt QR";/.test(read(path.join(PUB, "app.js"))) && !/document\.title = "QR";/.test(read(path.join(PUB, "app.js"))));
-  /* his word of 30 Oct 2026: the app is Salt QR on the home screen and in the manifest; the tab too since 16 Dec 2026 */
+  ok("the tab is titled Money QR, and the list sets the same title when it returns to it",
+    /<title>Money QR<\/title>/.test(indexHtml) && !/<title>(Salt )?QR<\/title>/.test(indexHtml) && /document\.title = "Money QR";/.test(read(path.join(PUB, "app.js"))) && !/document\.title = "(Salt )?QR";/.test(read(path.join(PUB, "app.js"))));
+  /* and on the home screen and in the manifest, one name everywhere */
   {
     const man = JSON.parse(read(path.join(PUB, "manifest.webmanifest")));
-    ok("the home screen and the manifest name the app Salt QR, never QR Command",
-      indexHtml.includes('<meta name="apple-mobile-web-app-title" content="Salt QR">') && man.name === "Salt QR" && man.short_name === "Salt QR"
-      && !/QR Command/.test(indexHtml) && !/QR Command/.test(JSON.stringify(man)));
+    ok("the home screen and the manifest name the app Money QR, never Salt QR or QR Command",
+      indexHtml.includes('<meta name="apple-mobile-web-app-title" content="Money QR">') && man.name === "Money QR" && man.short_name === "Money QR"
+      && !/QR Command|Salt QR/.test(indexHtml) && !/QR Command|Salt QR/.test(JSON.stringify(man)));
   }
   ok("both pages link the clear-ground tab icon, and neither links the opaque 32px tile",
     indexHtml.includes('<link rel="icon" href="./favicon-tab.png" sizes="64x64">') && adminHtml.includes('<link rel="icon" href="../favicon-tab.png" sizes="64x64">')
