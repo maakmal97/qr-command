@@ -2059,8 +2059,10 @@ section("5. The service worker's guards");
   ok("app.css draws no scrollbar on any element, and nothing draws one back",
     cssN.includes("* { scrollbar-width: none !important; }") && cssN.includes("::-webkit-scrollbar { display: none !important;")
     && (cssN.match(/scrollbar-width/g) || []).length === 1 && !/scrollbar-(color|gutter)/.test(cssN) && (cssN.match(/::-webkit-scrollbar/g) || []).length === 1);
-  ok("the two views and the Save strip stand on the foot a person sees, and the admin is as tall as the glass",
-    cssN.includes("inset:0 0 var(--amb-under) 0;") && cssN.includes("bottom:var(--amb-under);z-index:2;") && cssN.includes("min-height:var(--amb-h);"));
+  ok("the two views and the Save strip reach the foot of the glass, and a toolbar's height is room inside them, never a gap under them",
+    /\.accounts,\.codeview\{\s*position:fixed;\s*inset:0;/.test(cssN) && /\.savebar\{\s*position:fixed;left:0;right:0;bottom:0;/.test(cssN)
+    && !/(?:inset|bottom):[^;]*var\(--amb-under\)/.test(cssN.slice(cssN.indexOf(".accounts,.codeview{")).replace(/padding-bottom:[^;]*;/g, ""))
+    && (cssN.match(/safe-area-inset-bottom\) \+ var\(--amb-under\)/g) || []).length === 4 && cssN.includes("min-height:var(--amb-h);"));
   ok("the sheet measures the screen in dvh, never vh: iOS moves its bars under a vh", !/\d\s*vh\b/.test(cssN));
   const workerF = read(path.join(PUB, "..", "src", "worker.js"));
   ok("the policy admits the page's own fonts and nothing else's", /font-src 'self'/.test(workerF) && !/font-src[^",]*(data:|http)/.test(workerF));
