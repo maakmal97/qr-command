@@ -28,7 +28,8 @@ Numbers are fixed: `test/verify.mjs` cites rule 4; `docs/DETAIL.md` cites rule 7
      entitled record in `data.js`. Keys are provider-named: a person-named key kills the build,
      and so does a `holder` on a code account.
 5. **The name is inside the codes** (EMVCo tag 59; tag 26 carries the account id in the clear
-   for six of them). Not this repo's to fix; the leak check strips payloads before searching.
+   for some of them: the build prints how many on every run). Not this repo's to fix; the leak
+   check strips payloads before searching.
 6. **No dependency reaches the browser.** CSP `default-src 'none'`, `script-src 'self'`, no
    `unsafe-inline`: an inline script or a `style=` attribute is a blank page, and the build
    refuses it. Logos are `Path2D` data, never rasters; `img-src` refuses `data:`, asserted.
@@ -185,7 +186,7 @@ Things that bite:
   control bytes.
 - The suite decodes a large number of renders per run (current figure: `MEMORY.md`). Do not
   trim the size sweep.
-- `npm run deploy` in auto mode was refused by the classifier despite the standing yes (05 Nov 2026): commit locally and hand him the deploy and push as one `powershell` block; if the salt-ds checkout is off master, set `SALT_DS` to a `git archive origin/master` export in the scratchpad.
+- `npm run deploy` in auto mode was refused by the classifier despite the standing yes (05 Nov 2026). He has no computer (lost 17 Dec 2026) and works from a phone: never hand him a command or a script. If the deploy is refused, say so and stop. The design source is Ambient's: where its checkout does not stand beside this one, set `AMBIENT_DS` (`MEMORY.md`).
 - Exporting codes as images: salt-command `engine/qr.mjs` stops at version 10 (AmBank is v11, fails); load `src/vendor/qrcode.js` through `vm` (its CJS export is empty). Files go to `backups/qr-codes/` (gitignored).
 - The saved image uses `toDataURL`, not `toBlob`: iOS allows `navigator.share` only inside the
   gesture, and awaiting `toBlob` loses it silently. `cardOf()` is synchronous and cached,

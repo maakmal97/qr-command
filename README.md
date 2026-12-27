@@ -30,7 +30,7 @@ back gesture; whichever account you came from is scrolled back into view for you
 | Next or previous | Swipe left and right across the code. A swipe never counts as a tap, so changing code cannot save one by accident. |
 | **The account number** | Press **Copy account number**. It goes straight to your clipboard, digits only, ready to paste into a banking app. **It is never put on screen**, so it cannot be read over your shoulder or end up in a screenshot of the code. An account under maintenance will not hand it out either. |
 | **An account with no code** | Some accounts have no DuitNow code. Their coin is an instruction instead: **BANK**, the one to pick from your app's list, and **RECEIVER**, whose logo tells you the name your app will show before you confirm. The number is not on the face; **Copy account number** gets it. There is no code to save, so a tap copies too. |
-| Under maintenance | An account being changed on the laptop shows **Under maintenance** and no code at all. Flip it from the local page; the phone follows within seconds. |
+| Under maintenance | An account set under maintenance shows **Under maintenance** and no code at all. Flip it in `/admin/`; the phone follows within seconds. |
 | Keyboard | Left and right arrows step through, `Enter` or `S` does whatever a tap would, `C` copies the account number, `Esc` goes back. |
 | One account, every time | The address ends in the account's key, so `.../#maybank` opens straight onto it. Point the home-screen icon there and the app skips the list. |
 | A payer's link | The address can go on to name the way, the amount and a reference: `.../#maybank/transfer/70.00/k7m2-p9qr` opens Maybank on Transfer with **RM 70.00** and the reference under the number, each copying on a tap; under a coin the caption then reads **Tap the code to save, a value to copy**. The Counter's pay sheet writes these. A part that is not a real rail, a figure or a short reference is left out, never shown. |
@@ -94,8 +94,8 @@ Two things follow, and the second is the one worth knowing:
   laptop. The build checks that by reading the bundle back and searching it, and the suite
   checks it again, in both directions.
 - **The codes themselves still carry your name.** A DuitNow payload is an EMVCo string with the
-  account-holder name as a mandatory field, and for six of your thirteen the account number is
-  in there in the clear too. Anyone who scans a code sees those in their banking app before they
+  account-holder name as a mandatory field, and for some of them the account number is
+  in there in the clear too (the build prints how many on every run). Anyone who scans a code sees those in their banking app before they
   pay, which is exactly what that field is for. No page design can change it, and this one does
   not pretend to. If that matters more than convenience, the answer is a private address rather
   than a different layout.
