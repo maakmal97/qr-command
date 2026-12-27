@@ -47,6 +47,8 @@ function ok(what, cond, detail) {
 const section = (s) => console.log("\n" + s);
 // a page with every quoted value emptied, so a > or a quote inside one hides no attribute after it
 const bareTags = (html) => html.replace(/=\s*(?:"[^"]*"|'[^']*')/g, "=''");
+ok("the inline checks see an attribute after a quoted > and after an unquoted apostrophe",
+  ['<a title="a>b" style="x">', "<a title=it's style=x>"].every((t) => /<[a-z][^>]*[\s/"']style\s*=/i.test(bareTags(t))));
 
 /* -------------------------------------------------------------- shared fixtures */
 

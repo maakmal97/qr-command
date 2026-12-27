@@ -1,6 +1,6 @@
 {
   "name": "qr-command",
-  "version": "2.2.4",
+  "version": "2.2.5",
   "private": true,
   "description": "The payment-QR consolidator on the phone. Built from data/accounts.json in this repo and deployed as a Cloudflare Worker with static assets. One edit surface, /admin/, behind Cloudflare Access, for suspending and arranging; the legal name, owner, group and DuitNow member number never ship.",
   "type": "module",

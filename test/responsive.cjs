@@ -279,6 +279,18 @@ async function checkFirstOpen(browser, base, width, height) {
       await page.setViewportSize({ width, height });
     }
 
+    // and after a payer's link, whose rows took the coin's room on a phone turned sideways
+    await page.setViewportSize({ width: 667, height: 375 });
+    await page.goto(base + "/#maybank/qr/1/test");
+    await coin();
+    await page.locator("#back").click(); await list();
+    await tiles.nth(1).click();
+    const linked = await coin();
+    await page.setViewportSize({ width: 660, height: 375 });
+    await page.setViewportSize({ width: 667, height: 375 });
+    assert.deepEqual(linked, await coin(), `${at}: after a payer's link the coin is drawn as a resize draws it`);
+    await page.setViewportSize({ width, height });
+
     state.maintenance.maybank = true;
     await page.goto(base + "/");
     await list();

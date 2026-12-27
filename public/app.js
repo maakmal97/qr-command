@@ -860,6 +860,7 @@
   function open(i) {
     if (i === idx && document.body.className.indexOf("view-code") >= 0) return;
     var from = still() ? null : rectOf(thumbOf(i));
+    fillDue(CODES[i]);   // before the coin is measured: the rows a payer's link left take its room
     var pre = still() ? null : prerender(i);
 
     if (document.body.className.indexOf("view-code") >= 0) {
