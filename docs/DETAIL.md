@@ -104,6 +104,39 @@ Every number here is re-asserted by `npm test`.
   `deploy_runner.py`, the laptop's design sync (not today's `tools/designsync.mjs`),
   `QR_MASTER`. Nothing deploys after a state change.
 
+## The upload from a cloud session
+
+Wrangler sends each new file of `public/` with a one-off pass, and a cloud session's proxy writes the account's own key over it: five
+tries, `401 Unauthorized` on `workers/assets/upload`, nothing live (seen on 27 Dec 2026 with 2.2.1). The Cloudflare connector keeps the pass, so it takes
+the files instead, and wrangler then finds nothing left to send.
+
+1. `npm i --no-save @noble/hashes`, then `node tools/cloudpack.mjs <the live commit> <a file in the scratch folder>`: every file of
+   `public/` under wrangler's own hash, and the changed ones in base64. Wrangler carries its BLAKE3 inside itself and lends it to nobody.
+2. `npx wrangler r2 object put qr-vault/deploy-tmp-money-qr.json --file <that file> --remote`. Money QR has no bucket: this one is
+   Money Vault's, borrowed for a minute, and the object holds only what the site serves to anyone.
+3. In the connector's `execute`, this, which must answer `done: true`. Each hash is the part's name and its file name, with the file's own
+   type. `missing` means the commit given in step 1 was not the live one.
+
+```js
+async () => {
+  let d = await cloudflare.request({ method: "GET", path: `/accounts/${accountId}/r2/buckets/qr-vault/objects/deploy-tmp-money-qr.json` });
+  if (d instanceof Uint8Array) d = new TextDecoder().decode(d);
+  if (typeof d === "string") d = JSON.parse(d);
+  const s = await cloudflare.request({ method: "POST", path: `/accounts/${accountId}/workers/scripts/jb3zkzyqguu5/assets-upload-session`, body: { manifest: d.manifest } });
+  const groups = s.result.buckets || [], asked = groups.flat(), missing = asked.filter((h) => !d.files[h]);
+  if (missing.length) return { missing };
+  let last = null;
+  for (const g of groups) {
+    const f = new FormData();
+    for (const h of g) f.append(h, new Blob([d.files[h].b], { type: d.files[h].t }), h);
+    last = await cloudflare.request({ method: "POST", path: `/accounts/${accountId}/workers/assets/upload`, query: { base64: true }, headers: { Authorization: `Bearer ${s.result.jwt}` }, body: f });
+  }
+  return { asked: asked.length, done: !asked.length || !!(last && last.result && last.result.jwt) };
+}
+```
+
+4. `npx wrangler r2 object delete qr-vault/deploy-tmp-money-qr.json --remote`.
+
 ## Motion and layout
 
 - Two tiers: `--dur`/`--ease` 300 ms `cubic-bezier(.22,.8,.36,1)` for screens, zoom and flip;

@@ -33,8 +33,8 @@
     <h1 class="atitle">Accounts</h1>
   </div>
   <!-- THE RAILS FILTER ONE LIST, they do not split it into three.
-       A rail is a property of an account, not a category of account: thirteen of fourteen are
-       payable by both QR and transfer, and Instapay by all three. Three separate books would
+       A rail is a property of an account, not a category of account: most are payable by both
+       QR and transfer, and some by all three. Three separate books would
        list nearly everything twice, and a landing page would add a tap to the common case for
        the sake of two doors that open onto one item each. The buttons are built by app.js so
        the counts cannot go stale against the data. -->
@@ -66,9 +66,7 @@
          aria-label still carries it, so nothing is lost to a screen reader. -->
     <div class="coinwrap amb-codeframe amb-codeframe--bare">
       <!-- ONE FACE. There was a reverse carrying the account number, reached by turning the coin
-           over, which meant copying the number required showing it first. "Copy account number"
-           puts it on the clipboard without it ever being on screen, which left the reverse with
-           nothing to do. -->
+           over. The number stands on the Transfer view instead, never on the coin. -->
       <button type="button" id="coinbtn" class="coinbtn amb-codeframe__field">
         <canvas id="coin" class="coin" role="img" aria-label="Payment code"></canvas>
       </button>
@@ -80,7 +78,7 @@
            number, or the biller code and the references, each value copying on a tap. Filled by
            app.js from the record; body[data-view] switches between the two. -->
       <div class="plate amb-plate" id="plate" aria-label="Payment details"></div>
-      <div class="maint" id="maint" aria-hidden="true">
+      <div class="maint" id="maint">
         <p class="maint-h">Under maintenance</p>
       </div>
     </div>

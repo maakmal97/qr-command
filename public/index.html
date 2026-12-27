@@ -14,17 +14,17 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./favicon-tab.png" sizes="64x64">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<link rel="stylesheet" href="./ambient.css?v=41d2df303f22">
-<link rel="stylesheet" href="./app.css?v=41d2df303f22">
+<link rel="stylesheet" href="./ambient.css?v=ed66311dbef3">
+<link rel="stylesheet" href="./app.css?v=ed66311dbef3">
 <!-- The mood of the hour, set before the first frame (Ambient's hour.js; data-amb-hour on <html>). -->
-<script src="./hour.js?v=41d2df303f22"></script>
+<script src="./hour.js?v=ed66311dbef3"></script>
 </head>
 <body class="view-list">
 
 <div class="amb amb-shell amb-shell--page">
 <!-- The light: Ambient's mesh in the mood of the hour, the same for every account. -->
 <div class="sky" aria-hidden="true"></div>
-<div class="amb-screen pay-screen" data-amb-version="v2.2.3">
+<div class="amb-screen pay-screen" data-amb-version="v2.2.4">
 <div class="amb-split amb-split--panes pay-split">
 
 <!-- The home screen. Every account, named, one tap away, nothing hidden. -->
@@ -33,13 +33,13 @@
     <h1 class="atitle">Accounts</h1>
   </div>
   <!-- THE RAILS FILTER ONE LIST, they do not split it into three.
-       A rail is a property of an account, not a category of account: thirteen of fourteen are
-       payable by both QR and transfer, and Instapay by all three. Three separate books would
+       A rail is a property of an account, not a category of account: most are payable by both
+       QR and transfer, and some by all three. Three separate books would
        list nearly everything twice, and a landing page would add a tap to the common case for
        the sake of two doors that open onto one item each. The buttons are built by app.js so
        the counts cannot go stale against the data. -->
   <div class="rails" id="rails" role="group" aria-label="Payment method"></div>
-  <div class="grid" id="grid" data-version="v2.2.3">
+  <div class="grid" id="grid" data-version="v2.2.4">
     <!-- The one door to the edit surface, a quiet link under the last row: the page is the payer's,
          and the door is for one person (his yes of 26 Dec 2026). It is a plain link: /admin/ sits
          behind Cloudflare Access, which does the signing in; nothing on this page knows or asks who
@@ -49,7 +49,7 @@
 </section>
 
 <!-- The code. Reached by tapping an account, and left by the button top left. -->
-<section id="codeview" class="amb-stack codeview" data-version="v2.2.3" aria-label="Payment code">
+<section id="codeview" class="amb-stack codeview" data-version="v2.2.4" aria-label="Payment code">
   <div class="bar">
     <button type="button" id="back" class="back">
       <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false" class="chev">
@@ -66,9 +66,7 @@
          aria-label still carries it, so nothing is lost to a screen reader. -->
     <div class="coinwrap amb-codeframe amb-codeframe--bare">
       <!-- ONE FACE. There was a reverse carrying the account number, reached by turning the coin
-           over, which meant copying the number required showing it first. "Copy account number"
-           puts it on the clipboard without it ever being on screen, which left the reverse with
-           nothing to do. -->
+           over. The number stands on the Transfer view instead, never on the coin. -->
       <button type="button" id="coinbtn" class="coinbtn amb-codeframe__field">
         <canvas id="coin" class="coin" role="img" aria-label="Payment code"></canvas>
       </button>
@@ -80,7 +78,7 @@
            number, or the biller code and the references, each value copying on a tap. Filled by
            app.js from the record; body[data-view] switches between the two. -->
       <div class="plate amb-plate" id="plate" aria-label="Payment details"></div>
-      <div class="maint" id="maint" aria-hidden="true">
+      <div class="maint" id="maint">
         <p class="maint-h">Under maintenance</p>
       </div>
     </div>
@@ -111,12 +109,12 @@
   <p class="noscript">This page draws its codes on the device, so it needs JavaScript.</p>
 </noscript>
 
-<script src="./qrcode.js?v=41d2df303f22"></script>
+<script src="./qrcode.js?v=ed66311dbef3"></script>
 <!-- The traced marks, registering themselves on self.MARKS. Path data, so no image is fetched
      and the Content-Security-Policy stays `default-src 'none'` with no img-src at all. -->
-<script src="./marks.js?v=41d2df303f22"></script>
-<script src="./qr-art.js?v=41d2df303f22"></script>
-<script src="./data.js?v=41d2df303f22"></script>
-<script src="./app.js?v=41d2df303f22"></script>
+<script src="./marks.js?v=ed66311dbef3"></script>
+<script src="./qr-art.js?v=ed66311dbef3"></script>
+<script src="./data.js?v=ed66311dbef3"></script>
+<script src="./app.js?v=ed66311dbef3"></script>
 </body>
 </html>

@@ -1,10 +1,10 @@
 # CI, added 14 Oct 2026.
 #
-# The suite on GitHub's machine for every push to main and every pull request, so a push that
-# skipped `npm run deploy` (a worktree, a docs change, a hand push) is still tested and shows a
-# tick or a cross. It does not build (the build reads the ambient-ds checkout beside this one for its drift check) and
-# it never deploys: `npm run deploy` on the laptop stays the only road to the live Worker.
-# `npm test` is test/verify.mjs: no network, about 15 s.
+# On GitHub's machine for every push to main and every pull request: is public/ the build of src/ and
+# data/, then the suite. So a push that skipped either (a worktree, a docs change, a hand push) shows a
+# cross. The build needs no package and no ambient-ds here: with none beside it, the lock is enough. It
+# never deploys: the session that lands a change puts it live (CLAUDE.md, Deploying).
+# `npm test` is test/verify.mjs: no network, about half a minute.
 
 name: CI
 
@@ -31,5 +31,11 @@ jobs:
         with:
           node-version: '26'
           cache: npm
+      # Names and counts only: the text of a difference in data.js would put the accounts in the log.
+      - name: public/ is the build of src/ and data/
+        run: |
+          node tools/build.mjs > /dev/null
+          git add -A public
+          git diff --cached --exit-code --stat -- public || { echo "::error::public/ is not the build of src/ and data/: run npm run build and commit public/"; exit 1; }
       - run: npm ci
       - run: npm test
