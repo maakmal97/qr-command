@@ -2059,6 +2059,8 @@ section("5. The service worker's guards");
   ok("app.css draws no scrollbar on any element, and nothing draws one back",
     cssN.includes("* { scrollbar-width: none !important; }") && cssN.includes("::-webkit-scrollbar { display: none !important;")
     && (cssN.match(/scrollbar-width/g) || []).length === 1 && !/scrollbar-(color|gutter)/.test(cssN) && (cssN.match(/::-webkit-scrollbar/g) || []).length === 1);
+  ok("the two views and the Save strip stand on the foot a person sees, and the admin is as tall as the glass",
+    cssN.includes("inset:0 0 var(--amb-under) 0;") && cssN.includes("bottom:var(--amb-under);z-index:2;") && cssN.includes("min-height:var(--amb-h);"));
   ok("the sheet measures the screen in dvh, never vh: iOS moves its bars under a vh", !/\d\s*vh\b/.test(cssN));
   const workerF = read(path.join(PUB, "..", "src", "worker.js"));
   ok("the policy admits the page's own fonts and nothing else's", /font-src 'self'/.test(workerF) && !/font-src[^",]*(data:|http)/.test(workerF));

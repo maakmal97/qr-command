@@ -155,7 +155,7 @@ Every rule that sets a screen's own padding adds the safe area back, as `env(saf
 or Ambient's `--amb-safe-*`, which read the same; `viewport-fit=cover` with
 `black-translucent` makes the top inset mandatory; the Dynamic Island is centred, so pad the
 strip, never move sideways; 44 px minimum from `--tap`; no field under 16 px; `dvh`, never
-`vh`.
+`vh`; the window's height is `--amb-h`, and what is fixed to its foot stands on `--amb-under`.
 
 ## Files that carry a rule
 
