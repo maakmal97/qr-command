@@ -935,7 +935,8 @@ button{
  * visibility takes the hidden one out of hit-testing, delayed by the duration on the way out. */
 .accounts,.codeview{
   position:fixed;
-  inset:0 0 var(--amb-under) 0;   /* the foot a person sees: Chrome on Android can count a toolbar's height below it */
+  inset:0;   /* to the foot of the glass. Chrome on Android can count a toolbar (--amb-under) into 100dvh and not into this box,
+             * so the toolbar's height is room INSIDE a view, never a view cut short: his phone, 28 Dec 2026 */
   display:flex;
   flex-direction:column;
   z-index:1;
@@ -945,6 +946,7 @@ button{
   padding:env(safe-area-inset-top) env(safe-area-inset-right)
           env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
+.codeview{padding-bottom:calc(env(safe-area-inset-bottom) + var(--amb-under));}
 body.view-list .accounts,
 body.view-code .codeview{
   opacity:1;
@@ -1075,7 +1077,7 @@ body.view-code .codeview{
   min-height:0;
   display:flex;flex-direction:column;   /* a column, so the version after the last row can stand at the foot */
   gap:0;
-  padding-bottom:calc(env(safe-area-inset-bottom) + 16px);
+  padding-bottom:calc(env(safe-area-inset-bottom) + var(--amb-under) + 16px);
   overflow-y:auto;
   -webkit-overflow-scrolling:touch;
   scroll-padding-block:10px;
@@ -1605,9 +1607,9 @@ body.admin{overflow:auto;}
 /* Ambient's save bar: its solid capsule colour across the foot, with a hairline along its top; what it
  * holds stands on the list's own two edges, so Save is under the switches it saves. */
 .savebar{
-  position:fixed;left:0;right:0;bottom:var(--amb-under);z-index:2;
+  position:fixed;left:0;right:0;bottom:0;z-index:2;
   display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:12px calc(env(safe-area-inset-right) + var(--bar-side)) calc(env(safe-area-inset-bottom) + 12px)
+  padding:12px calc(env(safe-area-inset-right) + var(--bar-side)) calc(env(safe-area-inset-bottom) + var(--amb-under) + 12px)
           calc(env(safe-area-inset-left) + var(--bar-side));
   background:var(--amb-solid-capsule);
   border-top:1px solid var(--amb-line);
