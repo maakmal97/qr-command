@@ -218,6 +218,15 @@ export default {
       if (url.pathname === "/api/me" && method === "GET") return json({ ok: true, email: who.email });
       if (url.pathname === "/api/state" && method === "POST") {
         if (!env.QR_STATE) return json({ ok: false, error: "no QR_STATE binding" }, 500);
+        /* THE WRITE COMES FROM THIS SITE'S OWN PAGE (27 Dec 2026). A form on any other page can
+         * post text/plain with the owner's cookie and no preflight, and the token would pass. So
+         * the body must say it is JSON, which no form can without one, and an Origin, where the
+         * browser sends it, must be this site's. /admin/ sends both. */
+        const from = request.headers.get("origin");
+        const kind = (request.headers.get("content-type") || "").toLowerCase();
+        if ((from && from !== url.origin) || kind.indexOf("application/json") !== 0) {
+          return json({ ok: false, error: "not from this site" }, 403);
+        }
         let raw = null;
         try {
           const body = await request.text();

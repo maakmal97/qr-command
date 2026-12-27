@@ -448,10 +448,15 @@ function auditPublic(doc, codes, V) {
 
   // No inline script or style, because the Content-Security-Policy forbids both and the
   // failure would be a blank page on the phone rather than an error anyone sees here.
-  const html = read(path.join(PUB, "index.html"));
-  if (/<script(?![^>]*\bsrc=)[^>]*>[\s\S]*?\S[\s\S]*?<\/script>/i.test(html)) die("index.html has an inline script; the CSP forbids it");
-  if (/<style[^>]*>[\s\S]*?\S[\s\S]*?<\/style>/i.test(html)) die("index.html has an inline style block; the CSP forbids it");
-  if (/\sstyle\s*=\s*["']/i.test(html)) die("index.html has an inline style attribute; the CSP forbids it");
+  // Both pages, and every way of writing it: a style attribute with or without quotes, and a
+  // handler attribute (onclick and its kin), which the policy drops without a word.
+  for (const page of ["index.html", "admin/index.html"]) {
+    const html = read(path.join(PUB, page));
+    if (/<script(?![^>]*\bsrc=)[^>]*>[\s\S]*?\S[\s\S]*?<\/script>/i.test(html)) die(page + " has an inline script; the CSP forbids it");
+    if (/<style[^>]*>[\s\S]*?\S[\s\S]*?<\/style>/i.test(html)) die(page + " has an inline style block; the CSP forbids it");
+    if (/<[^>]+\sstyle\s*=/i.test(html)) die(page + " has an inline style attribute; the CSP forbids it: use a class");
+    if (/<[^>]+\son[a-z]+\s*=/i.test(html)) die(page + " has an inline handler attribute; the CSP forbids it: add the listener in the script");
+  }
 
   return files.map(rel);
 }

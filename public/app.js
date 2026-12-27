@@ -90,7 +90,8 @@
 
   /* ------------------------------------------------------------------- storage */
 
-  function remember(k, v) { try { localStorage.setItem("pay:" + k, v); } catch (e) {} }
+  /* Says whether the value was kept: a browser that refuses storage answers false. */
+  function remember(k, v) { try { localStorage.setItem("pay:" + k, v); return true; } catch (e) { return false; } }
   function recall(k) { try { return localStorage.getItem("pay:" + k); } catch (e) { return null; } }
 
   function say(msg, hold) {
@@ -335,17 +336,21 @@
 
   /* Only real booleans and real keys, against accounts this bundle knows. Anything else in
    * the file is ignored rather than trusted, because this decides whether a payment code is
-   * shown. Returns null for a body that is not a state at all. */
+   * shown. Returns null for a body that is not a state at all.
+   *
+   * A STATE CARRIES ITS MAINTENANCE OBJECT, OR IT IS NOT ONE (27 Dec 2026). The Worker answers a
+   * miss, an empty namespace and a KV outage with {}, and /admin/ always writes the object whole.
+   * {} used to pass as "nothing is suspended": it replaced what the phone had read and was
+   * remembered, so one failed read put every suspended code back on screen. */
   function cleanState(j) {
     if (!j || typeof j !== "object") return null;
+    var m = j.maintenance;
+    if (!m || typeof m !== "object" || Array.isArray(m)) return null;
     var known = {};
     for (var i = 0; i < CODES.length; i++) known[CODES[i].key] = true;
     var next = { maintenance: {}, order: [] };
-    var m = j.maintenance;
-    if (m && typeof m === "object") {
-      for (var k in known) {
-        if (Object.prototype.hasOwnProperty.call(m, k) && typeof m[k] === "boolean") next.maintenance[k] = m[k];
-      }
+    for (var k in known) {
+      if (Object.prototype.hasOwnProperty.call(m, k) && typeof m[k] === "boolean") next.maintenance[k] = m[k];
     }
     if (Array.isArray(j.order)) {
       for (var n = 0; n < j.order.length; n++) {
@@ -473,7 +478,9 @@
         var tried = (recall("reloaded") || "").split("|");
         var n = tried[0] === j.id ? +tried[1] || 1 : 0;
         if (n >= 3 || (n && Date.now() - (+tried[2] || 0) < 60000)) return;
-        remember("reloaded", j.id + "|" + (n + 1) + "|" + Date.now());
+        /* Only a try that was kept is spent: where storage is refused nothing counts the tries,
+         * and every open would reload again. Such a page takes the new build on its next open. */
+        if (!remember("reloaded", j.id + "|" + (n + 1) + "|" + Date.now())) return;
         location.reload();
       })
       .catch(function () {});

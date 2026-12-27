@@ -578,7 +578,7 @@ const SAFE = QRArt.DEFAULTS.safePhysicalPx;
   ok("an open page reloads itself when a newer build is served, three tries a build at most",
     /function followBuild\(\)/.test(appJsSrc) &&
     /fetch\("rev\.json", \{ cache: "no-store"/.test(appJsSrc) &&
-    /var n = tried\[0\] === j\.id \? \+tried\[1\] \|\| 1 : 0;\s*if \(n >= 3 \|\| \(n && Date\.now\(\) - \(\+tried\[2\] \|\| 0\) < 60000\)\) return;\s*remember\("reloaded", j\.id \+ "\|" \+ \(n \+ 1\) \+ "\|" \+ Date\.now\(\)\);\s*location\.reload\(\);/.test(appJsSrc) &&
+    /var n = tried\[0\] === j\.id \? \+tried\[1\] \|\| 1 : 0;\s*if \(n >= 3 \|\| \(n && Date\.now\(\) - \(\+tried\[2\] \|\| 0\) < 60000\)\) return;[\s\S]{0,260}?if \(!remember\("reloaded", j\.id \+ "\|" \+ \(n \+ 1\) \+ "\|" \+ Date\.now\(\)\)\) return;\s*location\.reload\(\);/.test(appJsSrc) &&
     /addEventListener\("pageshow", function \(e\) \{\s*if \(!e\.persisted\) return;\s*read\(\);\s*followBuild\(\);/.test(appJsSrc) &&
     /document\.addEventListener\("visibilitychange", function \(\) \{[\s\S]{0,160}?read\(\);\s*followBuild\(\);/.test(appJsSrc));
   /* ONE WRITE, AND IT IS INSIDE THE GATE. The Worker puts to the namespace in exactly one place,
@@ -1348,7 +1348,9 @@ section("2. The bundle carries the codes and nothing else");
   ok("index.html has no inline script",
     !/<script(?![^>]*\bsrc=)[^>]*>[\s\S]*?\S[\s\S]*?<\/script>/i.test(indexHtml));
   ok("index.html has no inline style block or style attribute",
-    !/<style[^>]*>[\s\S]*?\S[\s\S]*?<\/style>/i.test(indexHtml) && !/\sstyle\s*=\s*["']/i.test(indexHtml));
+    !/<style[^>]*>[\s\S]*?\S[\s\S]*?<\/style>/i.test(indexHtml) && !/<[^>]+\sstyle\s*=/i.test(indexHtml));
+  ok("index.html has no handler attribute: the policy would drop it without a word",
+    !/<[^>]+\son[a-z]+\s*=/i.test(indexHtml));
   ok("index.html carries no account data of its own",
     !/payload|QR_CODES\s*=/.test(indexHtml));
 }
@@ -1931,9 +1933,22 @@ const hit = (url, init) => worker.fetch(new Request("https://pay.example" + url,
     ok("a token that is " + what + " is refused", (await call(envOn, "/api/me", withCookie(t))).status === 401);
   }
 
+  /* THE WRITE COMES FROM THIS SITE'S OWN PAGE (27 Dec 2026). With the owner's own token, a post
+   * from another origin, or one a plain form could send (text/plain needs no preflight), is
+   * refused before the body is read, and nothing is written. */
+  const lift = JSON.stringify({ maintenance: { spay: false, gx: false }, order: [] });
+  const foreign = await call(envOn, "/api/state", withCookie(token, {
+    method: "POST", headers: { "content-type": "application/json", origin: "https://elsewhere.example" }, body: lift }));
+  const formPost = await call(envOn, "/api/state", withCookie(token, {
+    method: "POST", headers: { "content-type": "text/plain", origin: "https://pay.example" }, body: lift }));
+  const untyped = await call(envOn, "/api/state", withCookie(token, { method: "POST", body: lift }));
+  ok("the owner's token does not carry a write from another origin, or one typed as a form would send it: 403, nothing written",
+    foreign.status === 403 && formPost.status === 403 && untyped.status === 403 && kv.store.size === 0,
+    [foreign.status, formPost.status, untyped.status, kv.store.size].join(" "));
+
   const put = await call(envOn, "/api/state", withCookie(token, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", origin: "https://pay.example" },
     body: JSON.stringify({ maintenance: { spay: true, gx: false, "Bad Key": true, wise: "yes" },
                            order: ["gx", "spay", "gx", 7, "no such"], extra: "dropped" }),
   }));
@@ -1948,8 +1963,8 @@ const hit = (url, init) => worker.fetch(new Request("https://pay.example" + url,
     (await (await call(envOff, "/state.json")).text()) === kv.store.get("state") &&
     (await call(envOff, "/state.json")).headers.get("cache-control") === "no-store, must-revalidate");
   ok("a body that is not JSON is a 400 and a body over the cap is a 413",
-    (await call(envOn, "/api/state", withCookie(token, { method: "POST", body: "{nope" }))).status === 400 &&
-    (await call(envOn, "/api/state", withCookie(token, { method: "POST", body: "{\"order\":[\"" + "a".repeat(9000) + "\"]}" }))).status === 413);
+    (await call(envOn, "/api/state", withCookie(token, { method: "POST", headers: { "content-type": "application/json" }, body: "{nope" }))).status === 400 &&
+    (await call(envOn, "/api/state", withCookie(token, { method: "POST", headers: { "content-type": "application/json" }, body: "{\"order\":[\"" + "a".repeat(9000) + "\"]}" }))).status === 413);
   ok("a GET on the write route and an unknown /api/ path are not routes",
     (await call(envOn, "/api/state", withCookie(token))).status === 404 &&
     (await call(envOn, "/api/nothing", withCookie(token))).status === 404);
@@ -2021,7 +2036,9 @@ section("5. The service worker's guards");
   ok("admin/index.html has no inline script",
     !/<script(?![^>]*\bsrc=)[^>]*>[\s\S]*?\S[\s\S]*?<\/script>/i.test(adminHtml));
   ok("admin/index.html has no inline style block or style attribute",
-    !/<style\b/i.test(adminHtml) && !/\sstyle=/i.test(adminHtml));
+    !/<style\b/i.test(adminHtml) && !/<[^>]+\sstyle\s*=/i.test(adminHtml));
+  ok("admin/index.html has no handler attribute: the policy would drop it without a word",
+    !/<[^>]+\son[a-z]+\s*=/i.test(adminHtml));
   ok("admin/index.html stamps its assets with this build",
     (adminHtml.match(/\?v=([a-f0-9]{12})/g) || []).length >= 3 &&
     adminHtml.split("?v=").slice(1).every((s) => s.startsWith(rev.id)));
@@ -2254,7 +2271,10 @@ async function runApp(opts) {
   };
   const nav = { share: async (d) => { nav.shared = d; }, canShare: () => true };
   const loc = { hash: "", reload() { calls.reloads++; } };
-  const ls = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) };
+  // noStore: a browser that refuses storage (cookies blocked, a web view with none) throws on every use
+  const refused = () => { throw new Error("storage refused"); };
+  const ls = opts.noStore ? { getItem: refused, setItem: refused }
+    : { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) };
   new Function("self", "window", "document", "localStorage", "history", "location", "navigator", "fetch",
     "setTimeout", "clearTimeout", "setInterval", "clearInterval", "requestAnimationFrame", "getComputedStyle",
     read(path.join(PUB, "app.js")))(
@@ -2270,6 +2290,7 @@ async function runApp(opts) {
   const api = {
     calls, accounts, box, style, document: document_, coin: byId.coin, body: document_.body, nav, loc, served: (s) => { served = s; },
     reads: () => calls.state,
+    remembered: () => (store.has("pay-state") ? store.get("pay-state") : null),
     async advance(ms) {
       const end = now + ms;
       for (;;) {
@@ -2311,8 +2332,8 @@ async function runApp(opts) {
 
 {
   const A = codes[0].key, B = codes[1].key;
-  const live = {};
-  const suspend = (...keys) => ({ maintenance: Object.fromEntries(keys.map((k) => [k, true])), order: [] });
+  const live = { maintenance: {}, order: [] };   // a lift is a whole state; {} is what a KV miss answers, and lifts nothing
+  const suspend =(...keys) => ({ maintenance: Object.fromEntries(keys.map((k) => [k, true])), order: [] });
 
   {
     const app = await runApp();
@@ -2400,6 +2421,41 @@ async function runApp(opts) {
     app.show(true); app.show(false);
     await app.advance(0);
     ok("and once it has answered, the next return reads again", app.reads() === r0 + 2, "reads " + (app.reads() - r0));
+  }
+
+  /* AN EMPTY ANSWER IS NOT A STATE (27 Dec 2026). The Worker answers a KV miss or outage with {}.
+   * That used to replace what the phone had read and be remembered, so one failed read put every
+   * suspended code back on screen. A full state with an empty maintenance object still lifts. */
+  {
+    const app = await runApp();
+    await app.openKey(A);
+    app.served(suspend(A));
+    await app.advance(15000);
+    const held = app.blank(), kept = app.remembered();
+    app.served({});
+    await app.advance(15000);
+    ok("an empty answer from the Worker lifts no suspension: the code stays off and the phone keeps what it last read",
+      held && app.blank() && app.remembered() === kept && JSON.parse(kept).maintenance[A] === true,
+      "before " + held + ", after " + app.blank() + ", remembered " + app.remembered());
+    app.served({ order: [B] });
+    await app.advance(15000);
+    ok("nor does an answer that carries no maintenance object", app.blank() && app.remembered() === kept);
+    app.served({ maintenance: {}, order: [] });
+    await app.advance(15000);
+    ok("a whole state that suspends nothing still lifts it", !app.blank());
+  }
+
+  /* NEVER A LOOP, STORAGE OR NONE (27 Dec 2026). The try is counted in storage; where storage is
+   * refused nothing counted it, and every open and return reloaded for as long as the bundle and
+   * its rev disagreed. */
+  {
+    const kept = await runApp({ newBuild: "anotherbuild" });
+    for (let k = 0; k < 3; k++) { kept.show(true); kept.show(false); await kept.advance(0); }
+    ok("a newer build costs one reload where the try can be remembered", kept.calls.reloads === 1, "reloads " + kept.calls.reloads);
+    const none = await runApp({ newBuild: "anotherbuild", noStore: true });
+    for (let k = 0; k < 3; k++) { none.show(true); none.show(false); await none.advance(0); }
+    ok("where storage is refused the page asks and never reloads: nothing would count the tries",
+      none.calls.rev >= 4 && none.calls.reloads === 0, "rev reads " + none.calls.rev + ", reloads " + none.calls.reloads);
   }
 
   // a read that never answers is abandoned at 10 s, so it cannot hold up the reads after it
