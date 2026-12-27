@@ -338,8 +338,8 @@
    * the file is ignored rather than trusted, because this decides whether a payment code is
    * shown. Returns null for a body that is not a state at all.
    *
-   * A STATE CARRIES ITS MAINTENANCE OBJECT, OR IT IS NOT ONE (27 Dec 2026). The Worker answers a
-   * miss, an empty namespace and a KV outage with {}, and /admin/ always writes the object whole.
+   * A STATE CARRIES ITS MAINTENANCE OBJECT, OR IT IS NOT ONE (27 Dec 2026). The Worker answers an
+   * empty namespace with {} (until 2.2.2 a KV outage too; that is a 503 now), and /admin/ always writes the object whole.
    * {} used to pass as "nothing is suspended": it replaced what the phone had read and was
    * remembered, so one failed read put every suspended code back on screen. */
   function cleanState(j) {

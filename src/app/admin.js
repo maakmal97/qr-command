@@ -19,12 +19,13 @@
   var elWho = document.getElementById("who");
   var rows = [];
   var dirty = false;
+  var ready = false;   // a read has succeeded; until then Save is shut and nothing can be posted
 
   function say(t) { elSay.textContent = t; }
 
   function setDirty(on) {
     dirty = on;
-    elSave.disabled = !on;
+    elSave.disabled = !(on && ready);
     if (on) say("Unsaved changes");
   }
 
@@ -151,7 +152,7 @@
   }
 
   function save() {
-    if (!dirty) return;
+    if (!ready || !dirty) return;
     elSave.disabled = true;
     say("Saving");
     fetch("/api/state", {
@@ -175,12 +176,14 @@
       .catch(function () { elSave.disabled = false; say("Not saved: no connection"); });
   }
 
+  /* A state, the {} of an empty store (the first Save, so the build's flags are what is shown), or
+   * null for anything else. */
   function clean(j) {
+    if (!j || typeof j !== "object" || Array.isArray(j)) return null;
     var s = { maintenance: {}, order: [] };
-    if (!j || typeof j !== "object") return s;
-    if (j.maintenance && typeof j.maintenance === "object") {
-      for (var k in j.maintenance) if (typeof j.maintenance[k] === "boolean") s.maintenance[k] = j.maintenance[k];
-    }
+    if (!Object.keys(j).length) return s;
+    if (!j.maintenance || typeof j.maintenance !== "object" || Array.isArray(j.maintenance)) return null;
+    for (var k in j.maintenance) if (typeof j.maintenance[k] === "boolean") s.maintenance[k] = j.maintenance[k];
     if (Array.isArray(j.order)) s.order = j.order.filter(function (k) { return typeof k === "string"; });
     return s;
   }
@@ -193,8 +196,35 @@
     .then(function (j) { elWho.textContent = j && j.ok ? j.email : "Not signed in"; })
     .catch(function () { elWho.textContent = ""; });
 
+  /* NOTHING IS OFFERED UNTIL A READ HAS SUCCEEDED (27 Dec 2026). A Save writes every account, so one
+   * made after a failed read wrote the build's flags over what was set here and lifted suspensions.
+   * No list is drawn then either: the build's would be a picture of something that is not so.
+   *
+   * A DAMAGED stored value is the one failure a reload cannot cure and a Save can, so there Save
+   * opens with every account hidden: a code comes back only where it is switched on by hand. */
+  function mend() {
+    var s = { maintenance: {}, order: [] };
+    CODES.forEach(function (a) { s.maintenance[a.key] = true; });
+    ready = true;
+    build(s);
+    setDirty(true);
+    say("The saved settings are damaged, so every account is set to hidden here. Switch on the ones to show, then Save.");
+  }
+
   fetch("/state.json", { cache: "no-store" })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) { build(clean(j)); })
-    .catch(function () { build(clean(null)); say("Could not read the current state; showing the build's."); });
+    .then(function (r) {
+      return r.json().then(function (j) {
+        if (r.status === 500 && j && j.error === "damaged") return mend();
+        var s = r.ok ? clean(j) : null;
+        if (!s) throw new Error("not a state");
+        ready = true;
+        build(s);
+      });
+    })
+    .catch(function () {
+      ready = false;
+      setDirty(false);
+      elRows.textContent = "";
+      say("The current settings could not be read. Reload this page before changing anything.");
+    });
 })();
