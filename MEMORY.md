@@ -25,10 +25,10 @@ paths of the official `atlasmuamalat.com.my/.../logo.svg`, rendered to a PNG fir
 reads on the Transfer view, carried to Salt Counter by its paysync).
 
 ## Design tokens source (CLAUDE.md rule 7)
-Ambient since 17 Nov 2026 (salt-ds until then): `Code\ambient-ds\src\tokens.css` and `ambient.css`,
-pulled whole and locked by `tools/designsync.mjs` (Ambient's `consumer/designsync.mjs`). From a
-worktree `..\ambient-ds` does not exist: set `AMBIENT_DS`. The version and commit pulled are in `tools/ambient.lock.json`
-(0.7.75 on 24 Dec 2026: it draws the version on the two-pane screen, and its clear glass is drawn nowhere in this app). The
+Ambient since 17 Nov 2026 (salt-ds until then): the repository `ambient-ds`, its `src/tokens.css` and `ambient.css`,
+pulled whole and locked by `tools/designsync.mjs` (Ambient's `consumer/designsync.mjs`). Where the
+checkout does not stand beside this one, set `AMBIENT_DS`. The version and commit pulled are in `tools/ambient.lock.json`
+(0.7.88 on 27 Dec 2026: Flare's accent is an orchid, no longer a hot pink; the rest of what it added is drawn nowhere in this app). The
 suite counts every accent the app draws, each with its ground, and a focus ring that can fall on the sky is the first ink. The public page uses Ambient's shell, split panes, codeframe and plate; the admin
 uses the app's own controls. Carried: `ambient.css` and `hour.js`; not yet `ambient.js`, `icons.svg`.
 The mood clock is Ambient's `hour.js` (since 0.7.52, replacing this app's `mood.js`): `<html>` carries
@@ -63,6 +63,6 @@ state and admin writes and checks the built `public/`.
 ## Finance vault plan (artifact)
 The nine-stage plan (Access on Salt QR, payer links, design on Ambient, encrypted vault, statements, salt-command link, analysis) is the private artifact https://claude.ai/artifact/Y4gP3YSf7bwLBjLxhWFKgq, drawn on Ambient since 14 Nov 2026; version 6 (15 Nov 2026) is on Ambient 0.7.1 (`origin/main` `cce619a`), its decisions using 0.7.1's decision part (a `role="status"` line, a record view when no database exists or a write is refused with `invalid_argument`).
 - Source: `docs/plan-finance-vault.body.html` (an Ambient DocPlan body plus the page's own decisions script, which cannot contain a `<`). All three plan files are in `.git/info/exclude`, from when this repo was public.
-- Build, from `docs/`: `node "C:/Users/maakm/Claude/Code/ambient-ds/scripts/build-page.mjs" plan-finance-vault.body.html plan-finance-vault.html "Salt QR Vault Plan" --artifact`, then publish to the same URL; omit `capabilities`, so the db rule carries forward. Build against published Ambient: when `ambient-ds` is ahead of `origin/main`, use `git archive origin/main scripts src` in the scratchpad. Test the script with a stub `window.claude.use("db")` in Playwright (throwaway).
+- Build, from `docs/`: `node <ambient-ds>/scripts/build-page.mjs plan-finance-vault.body.html plan-finance-vault.html "Salt QR Vault Plan" --artifact`, then publish to the same URL; omit `capabilities`, so the db rule carries forward. Build against published Ambient: when `ambient-ds` is ahead of `origin/main`, use `git archive origin/main scripts src` in the scratchpad. Test the script with a stub `window.claude.use("db")` in Playwright (throwaway).
 - Older versions: `docs/superseded/plan-finance-vault_v1.0_2026-11-12.html` (Afif Studio) and `_v2.0_2026-11-15.html`. Two orphaned Studio files, `components/bundle.css` and `bundle.js`, are still published on the artifact; removing them needs a read of each first.
 - His answers to the seven decisions are rows in the artifact's database (collection `decisions`, docs `d1` to `d7`: `label`, `pick`, `question`, `at`). Read them with ArtifactData `list` before any stage: the rows, not the page text, are current. As read 14 Nov 2026, unchanged since 12 Nov: (1) private repo; (2) the vault in its own Worker; (3) full card number readable on any unlocked device; (4) CVV and PIN stored under the laptop key; (5) workers.dev names for life; (6) sign-in lasts 30 days on QR and 24 hours on the vault; (7) Claude reads decrypted data only on his yes, each session.

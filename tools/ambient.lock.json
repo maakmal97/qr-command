@@ -1,9 +1,9 @@
 {
-  "version": "0.7.79",
-  "commit": "1346cd48aeb7183c89647468f48431a717ce2645",
-  "tokens": "25d402f97b11df926f742b825f8c82f3d3015b5b578c298e6f596913fb97df54",
+  "version": "0.7.88",
+  "commit": "608c625b5e47518cef2b5732dca30ac715b8c630",
+  "tokens": "5ec45caae72b2b2b2ac96618b841ee3bfae7a2b15604285e0dd33e30385f3bed",
   "files": {
-    "ambient.css": "7e7b3e02b194efe13ab112b9345b86e69d8705e9859e0e2ddb4d6872a702bce2",
+    "ambient.css": "592ab0f19210c6bc7737aed96d5c434f8ee97c0080f5e01b4c76dff9615348f3",
     "hour.js": "9a37784a6b780d98a1260e9062b37be31647932f52cf69d368609e29410567a1"
   }
 }
