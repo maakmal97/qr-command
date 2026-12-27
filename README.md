@@ -17,19 +17,19 @@ fetched when you open it.
 
 ## Using it
 
-**The app opens on your accounts.** The featured one sits across the top on a row of its own,
-labelled with what it is for. The rest are two columns, each one named, with its own coin beside it
-big enough to tell apart at a glance. The list scrolls if your phone is not tall enough to hold
-all of them, and the row cut off at the bottom edge is how you know there is more. Tap one and
-its code fills the screen. **Accounts** at the top left goes back, and so does your phone's own
-back gesture; whichever account you came from is scrolled back into view for you.
+**The app opens on your accounts**, one row each and none featured, named as a banking app's list
+names them, each with its own coin or badge. **QR**, **Transfer** and **JomPAY** at the top choose
+the way to pay: which accounts are listed, and what one shows when you open it. An account under
+maintenance sinks to the foot. The list scrolls if your phone is not tall enough to hold all of
+them, and the row cut off at the bottom edge is how you know there is more. Tap one and its code,
+or its details, fill the screen. **Accounts** at the top left goes back, and so does your phone's
+own back gesture; whichever account you came from is scrolled back into view for you.
 
 | | |
 |---|---|
 | **Save the code to your photos** | **Tap it**, or press and hold, the same way you would keep any picture on a phone. The caption under the coin says **Tap to save** so you never have to guess. The coin dips as it goes. The picture is the screen as you see it: the coin on the sky of the hour, with no controls and no caption. On iPhone the share sheet offers Save Image; elsewhere it downloads. |
 | Next or previous | Swipe left and right across the code. A swipe never counts as a tap, so changing code cannot save one by accident. |
-| **The account number** | Press **Copy account number**. It goes straight to your clipboard, digits only, ready to paste into a banking app. **It is never put on screen**, so it cannot be read over your shoulder or end up in a screenshot of the code. An account under maintenance will not hand it out either. |
-| **An account with no code** | Some accounts have no DuitNow code. Their coin is an instruction instead: **BANK**, the one to pick from your app's list, and **RECEIVER**, whose logo tells you the name your app will show before you confirm. The number is not on the face; **Copy account number** gets it. There is no code to save, so a tap copies too. |
+| **The account number** | Choose **Transfer** and open the account: the bank and the number are on screen, each copying on a tap, the number as digits only, ready to paste into a banking app. It shows there alone, **never on the coin** or in the picture you save, and an account under maintenance shows neither. |
 | Under maintenance | An account set under maintenance shows **Under maintenance** and no code at all. Flip it in `/admin/`; the phone follows within seconds. |
 | Keyboard | Left and right arrows step through, `Enter` or `S` does whatever a tap would, `C` copies the account number, `Esc` goes back. |
 | One account, every time | The address ends in the account's key, so `.../#maybank` opens straight onto it. Point the home-screen icon there and the app skips the list. |
@@ -65,9 +65,9 @@ laptop master is retired; the store lives here), then ship it:
 npm run deploy
 ```
 
-That rebuilds the bundle from the master, runs the suite, and pushes. Phones pick the change up
-on their next open. There is deliberately no way to edit from the phone: it means the deployed
-site has no write path at all, so there is no key to leak and nothing to authenticate.
+That rebuilds the bundle from the store, runs the suite, and ships it. Phones pick the change up
+on their next open. A code or a number can never be changed from a page: the site's one write,
+behind Cloudflare Access, hides and orders accounts and nothing else.
 
 ## What is public, and what that means
 
@@ -77,22 +77,19 @@ your codes. That is a considered decision, not an oversight: a DuitNow code can 
 
 Two things follow, and the second is the one worth knowing:
 
-- The page prints the provider name and the code. Your account numbers are **no longer shown on
-  screen** anywhere, but they are still IN the page: they have to be, or Copy account number
-  would have nothing to copy and the app would stop working with the radio off. So anyone who
-  views the page source still reads every one of them, exactly as before. Taking the number off
-  the coin is about who can see it over your shoulder, not about who can find it.
-- **Your legal name is still not printed anywhere, and it cannot be.** The account with no code
-  does name a receiver, but that receiver is a company: **Wise Payments Malaysia Sdn Bhd**, which
-  is who the account is actually held with. It is there so that whoever pays you is not startled
-  by an unfamiliar name at the moment they confirm. Your own name is a different matter and is
-  refused outright: a receiver that matches you or any owner, by exact spelling **or by a
-  squashed stem that survives slugging**, stops the build with a message saying why. It is never
-  filled in from your owner record either, so it can only ever be something somebody typed
-  deliberately.
-- Your groups and the DuitNow member numbers are still dropped at build time and never leave the
-  laptop. The build checks that by reading the bundle back and searching it, and the suite
-  checks it again, in both directions.
+- The page shows the provider name and the code, on **Transfer** the account number, and on
+  **JomPAY** the biller code and the reference. All of them are in the page's source as well: they
+  have to be, or a copy would have nothing to copy and the app would stop working with the radio
+  off. So anyone with the address can read every one of them. Keeping the number off the coin is
+  about who sees it while a code is being scanned, not about who can find it.
+- **Your legal name is still not printed anywhere, and it cannot be.** The page names a receiver only
+  for an account with no code, and only where one was typed in on purpose. One that matches you or
+  any owner, by exact spelling **or by a squashed stem that survives slugging**, stops the build with
+  a message saying why, and it is never filled in from your owner record.
+- Your owner ids, your groups and the DuitNow member numbers are dropped at build time and never
+  leave this repository. The build reads the bundle back and searches it for the names and the
+  member numbers, and the suite does so again; the owner ids and the groups are held back by the
+  closed list of fields alone.
 - **The codes themselves still carry your name.** A DuitNow payload is an EMVCo string with the
   account-holder name as a mandatory field, and for some of them the account number is
   in there in the clear too (the build prints how many on every run). Anyone who scans a code sees those in their banking app before they
@@ -109,9 +106,9 @@ archives permanently.
 
 The code is drawn as a struck coin in the provider's own colour, held in a gravitational lens:
 the disc bends the light behind it into arcs that sweep around the rim and close, at one radius,
-into a single complete ring. The provider's name runs around the rim, the field is tinted paper,
-the eyes are rounded, and the whole page shifts colour to match. The modules are liquid: a lone
-one is a circle, a run of them is a capsule, a block is a rounded slab.
+into a single complete ring. The provider's name runs around the rim, the field is tinted paper and
+the eyes are rounded; the page behind takes its colour from the hour, never from the account. The
+modules are liquid: a lone one is a circle, a run of them is a capsule, a block is a rounded slab.
 
 **Every provider gets its own sky.** How many arcs, where they fall and how far they sweep all
 come from a hash of the provider's key, so Maybank is always the same and never ShopeePay's, on
@@ -121,17 +118,15 @@ which one you were looking at.
 
 **The shape is the instruction.** The coin sits on the page as a physical thing: a contact
 shadow beneath it, a lit rim along the top, and it presses in under a finger. There is no
-button and no caption telling you what to do with it, because the gesture is the one your phone
-has already taught you for keeping any picture. Press and hold. The coin dips as it goes, which
-is the only explanation the action ever needs, and a tap does the same for anyone whose instinct
-runs that way.
+button, because the gesture is the one your phone has already taught you for keeping any picture.
+Press and hold, and the coin dips as it goes; a tap does the same, and a quiet line under the coin
+says so.
 
 **The coin has one side.** It used to turn over to a back carrying PayNet's DuitNow mark and
-your account number struck into the metal, which meant that copying the number began by putting
-it on screen. **Copy account number** does it without that, so the number goes from the page to
-your clipboard having never been visible, and the reverse had nothing left to do. PayNet's
-artwork went with it rather than being left in the bundle unused: it is their trademark, its use
-is governed, and shipping a copy of it that nothing draws is a liability with no upside.
+your account number struck into the metal. The number stands on **Transfer** now, as text that
+copies on a tap, and the reverse had nothing left to do. PayNet's artwork went with it rather than
+being left in the bundle unused: it is their trademark, its use is governed, and shipping a copy of
+it that nothing draws is a liability with no upside.
 
 It is decoration over an exact code, never a redrawing of one. Every module sits at its precise
 grid position; only the shape, the colour and the frame change, and a decoder samples none of

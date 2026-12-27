@@ -1184,6 +1184,8 @@ body:not([data-view="qr"]):not(.maintenance) .coinwrap{flex:0 0 auto;}
 }
 body.maintenance .maint{opacity:1;visibility:visible;transition:opacity var(--t), visibility 0s linear 0s;}
 body.maintenance .coinbtn{opacity:0;pointer-events:none;}
+/* The notice says it to the eye; the line under it says it to a reader, so it is not drawn twice. */
+body.maintenance .say{height:1.2em;overflow:hidden;opacity:0;}
 
 /* THE RAIL DECIDES WHAT STANDS IN THE STAGE. On QR the coin; on Transfer and JomPAY the plate,
  * a ledger of label over value, and the coin is taken out of layout entirely. The zoom copes:

@@ -1349,9 +1349,9 @@ section("2. The bundle carries the codes and nothing else");
   ok("index.html has no inline script",
     !/<script(?![^>]*\bsrc=)[^>]*>[\s\S]*?\S[\s\S]*?<\/script>/i.test(indexHtml));
   ok("index.html has no inline style block or style attribute",
-    !/<style[^>]*>[\s\S]*?\S[\s\S]*?<\/style>/i.test(indexHtml) && !/<[^>]+\sstyle\s*=/i.test(indexHtml));
+    !/<style[^>]*>[\s\S]*?\S[\s\S]*?<\/style>/i.test(indexHtml) && !/<[a-z](?:[^>"']|"[^"]*"|'[^']*')*?\sstyle\s*=/i.test(indexHtml));
   ok("index.html has no handler attribute: the policy would drop it without a word",
-    !/<[^>]+\son[a-z]+\s*=/i.test(indexHtml));
+    !/<[a-z](?:[^>"']|"[^"]*"|'[^']*')*?\son[a-z]+\s*=/i.test(indexHtml));
   ok("index.html carries no account data of its own",
     !/payload|QR_CODES\s*=/.test(indexHtml));
 }
@@ -1833,9 +1833,12 @@ const hit = (url, init) => worker.fetch(new Request("https://pay.example" + url,
   ok("inside the window an HTML request gets the 503 page with Retry-After and no-store",
     r.status === 503 && /^[1-9]\d*$/.test(r.headers.get("retry-after") || "") &&
     r.headers.get("cache-control") === "no-store" && /<title>Maintenance<\/title>/.test(page) &&
-    page.includes("The store is currently under maintenance. We are open for business again at 00:01 midnight of October 5.") &&
+    Object.keys(SECURITY).every((h) => r.headers.get(h)) &&
     r.headers.get("content-security-policy") === "default-src 'none'; style-src 'unsafe-inline'" &&
     !/<script|https?:/i.test(page));
+  const back = await (await at("2099-10-04T16:00:30Z")).text();
+  ok("and says when it lifts, read from the stamp in Malaysia's time, the minute rounded up",
+    back.includes("<p>Under maintenance. Back on 05 Oct 2099 at 00:01.</p>"), (/<p>.*<\/p>/.exec(back) || [""])[0]);
   ok("inside the window an asset path is held too", (await at(soon, "/app.js", "*/*")).status === 503);
   const j = await at(soon, "/state.json", "application/json");
   ok("inside the window a non-HTML request gets the JSON refusal",
@@ -2051,6 +2054,7 @@ section("5. The service worker's guards");
   ok("app.css draws no scrollbar on any element, and nothing draws one back",
     cssN.includes("* { scrollbar-width: none !important; }") && cssN.includes("::-webkit-scrollbar { display: none !important;")
     && (cssN.match(/scrollbar-width/g) || []).length === 1 && !/scrollbar-(color|gutter)/.test(cssN) && (cssN.match(/::-webkit-scrollbar/g) || []).length === 1);
+  ok("the sheet measures the screen in dvh, never vh: iOS moves its bars under a vh", !/\d\s*vh\b/.test(cssN));
   const workerF = read(path.join(PUB, "..", "src", "worker.js"));
   ok("the policy admits the page's own fonts and nothing else's", /font-src 'self'/.test(workerF) && !/font-src[^",]*(data:|http)/.test(workerF));
 }
@@ -2063,9 +2067,9 @@ section("5. The service worker's guards");
   ok("admin/index.html has no inline script",
     !/<script(?![^>]*\bsrc=)[^>]*>[\s\S]*?\S[\s\S]*?<\/script>/i.test(adminHtml));
   ok("admin/index.html has no inline style block or style attribute",
-    !/<style\b/i.test(adminHtml) && !/<[^>]+\sstyle\s*=/i.test(adminHtml));
+    !/<style\b/i.test(adminHtml) && !/<[a-z](?:[^>"']|"[^"]*"|'[^']*')*?\sstyle\s*=/i.test(adminHtml));
   ok("admin/index.html has no handler attribute: the policy would drop it without a word",
-    !/<[^>]+\son[a-z]+\s*=/i.test(adminHtml));
+    !/<[a-z](?:[^>"']|"[^"]*"|'[^']*')*?\son[a-z]+\s*=/i.test(adminHtml));
   ok("admin/index.html stamps its assets with this build",
     (adminHtml.match(/\?v=([a-f0-9]{12})/g) || []).length >= 3 &&
     adminHtml.split("?v=").slice(1).every((s) => s.startsWith(rev.id)));
@@ -2237,6 +2241,7 @@ section("6. One build id, everywhere");
   const h = crypto.createHash("sha256");
   for (const p of parts) h.update(p);
   h.update(dataBody);
+  h.update(lfNorm(read(path.join(PUB, "marks.js"))));
   ok("the build id still hashes the files that are on disk", h.digest("hex").slice(0, 12) === rev.id,
     "run npm run build; something in public/ was changed by hand");
 }
@@ -2606,6 +2611,35 @@ async function runApp(opts) {
     app.served(live);
     await app.advance(15000);
     ok("and lifting it brings the code back, the same drawing", !app.blank() && app.pixels().equals(before));
+  }
+
+  /* A SUSPENDED ACCOUNT SAYS SO TO A READER, ON EVERY RAIL. On QR the coin's button carries the words; on Transfer
+   * and JomPAY the coin is out of the page and the plate is emptied, and the notice was hidden from a reader, so there was
+   * nothing at all. The status line tells it once, as the suspension begins; a lift gives the line back to the view. */
+  {
+    const J = shipped.find((c) => c.payload && c.biller), telling = J.name + " is under maintenance";
+    const got = [];
+    for (const [rail, tap] of [["qr", "Tap to save"], ["transfer", "Tap a value to copy"], ["jompay", "Tap a value to copy"]]) {
+      const app = await runApp(), line = app.document.getElementById("say");
+      await app.openKey(J.key + "/" + rail);
+      const open = line.textContent;
+      app.served(suspend(J.key));
+      await app.advance(15000);
+      const told = line.textContent;
+      line.textContent = "";                 // what the reader has been told already
+      await app.openKey(J.key + "/" + rail);   // opened again while suspended: told again
+      const again = line.textContent;
+      line.textContent = "";
+      app.pressRail(rail === "qr" ? "Transfer" : "QR"); app.pressRail({ qr: "QR", transfer: "Transfer", jompay: "JomPAY" }[rail]);
+      const quiet = line.textContent;          // a repaint of the same account is not a new suspension, and there is nothing to tap
+      app.served(live);
+      await app.advance(15000);
+      got.push([rail, open === tap, told === telling, again === telling, quiet === "", line.textContent === tap].join(" "));
+    }
+    ok("a suspended account says so to a reader on each rail, once, and a lift gives the view its own line back",
+      got.every((g) => !/false/.test(g)), got.join(" | "));
+    ok("and the notice itself is not hidden from a reader: the stylesheet takes it out of the page while nothing is suspended",
+      /<div class="maint" id="maint">/.test(indexHtml) && /\.maint\{[^}]*visibility:hidden;/.test(read(path.join(PUB, "app.css"))));
   }
 
   /* Q1 (owner, 19 Oct 2026): each live code is drawn once in idle time and kept. */

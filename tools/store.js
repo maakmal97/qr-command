@@ -1,12 +1,12 @@
-// Shared validation for the accounts document.
-// Used by the Cloudflare Pages Function. The local Python server mirrors this
-// logic in serve.py; if you change one, change the other.
+// Shared validation for data/accounts.json: the one copy, imported by tools/build.mjs and
+// test/verify.mjs. salt-command's tools/paycrcsync.mjs copies crc16 and payloadError out of
+// this file as text, so they stay side by side in that order, each closed at column 0, and a
+// change to either is a change in both repositories.
 //
 // THE RULE: a payload string is never rewritten, normalised or trimmed here.
 // It is only ever inspected. Whitespace inside it is significant.
 
 export const LIMITS = {
-  maxDocBytes: 512 * 1024,
   maxAccounts: 200,
   maxOwners: 40,
   maxText: 80,
@@ -86,7 +86,7 @@ export function docError(doc) {
      *
      * Codes are four to six digits. Both fields are DIGITS, and the reference is not trimmed
      * or reformatted here for the same reason a payload is not: what the biller issued is what
-     * has to be typed. Kept word for word in step with serve.py's _account_error. */
+     * has to be typed. */
     const hasBiller = a.biller !== undefined && a.biller !== "";
     const hasRef1 = a.ref1 !== undefined && a.ref1 !== "";
     if (hasBiller !== hasRef1) {
@@ -120,15 +120,4 @@ export function docError(doc) {
     }
   }
   return null;
-}
-
-export function newRev() {
-  const r = Math.random().toString(36).slice(2, 8);
-  return `${Date.now().toString(36)}-${r}`;
-}
-
-// Asia/Kuala_Lumpur is UTC+8 with no daylight saving, so a fixed offset is correct.
-export function stampMYT(d = new Date()) {
-  const t = new Date(d.getTime() + 8 * 3600 * 1000);
-  return t.toISOString().slice(0, 19) + "+08:00"; // seconds, matching serve.py
 }

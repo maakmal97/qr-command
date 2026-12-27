@@ -19,8 +19,9 @@ Numbers are fixed: `test/verify.mjs` cites rule 4; `docs/DETAIL.md` cites rule 7
    reimplemented.
 4. **The bundle's field list is fixed and closed** (current count and names: `MEMORY.md`).
    Owner, group and DuitNow member number stay in the repo, never shipped. Build and suite
-   search `public/` for every dropped value, and assert every account number IS there. A new
-   field is added in `SHIP` in `tools/build.mjs` and nowhere else.
+   search `public/` for the names and the member numbers, and assert every account number IS
+   there; the owner id and the group are held back by the closed list alone. A new field is
+   added in `SHIP` in `tools/build.mjs` and nowhere else.
    - `acct` ships, by his decision: every account number is readable by anyone with the
      address. The build prints that disclosure on every run.
    - `holder` is the beneficiary, never the owner. The owner's name, by exact string or by
@@ -101,11 +102,13 @@ Read the note at the top of the file first; `npm test` re-asserts every number.
   `drawThumbs` runs on every state change and must CLEAR a suspended tile's miniature
   (`el.width = 8`), never skip it. State precedence: `/state.json` from KV (seconds, no
   deploy), then this phone's last read (`localStorage` `pay-state`), then the baked
-  `maintenance` flag. A failed fetch leaves the override untouched; only booleans on known
-  keys, and only known keys in the order, are trusted.
+  `maintenance` flag. A failed fetch, or an answer that is not a whole state (`{}` is not one),
+  leaves the override untouched, so clearing the KV value resets no phone that has read one: only
+  a save does. Only booleans on known keys, and only known keys in the order, are trusted.
 - `/state.json`, `/admin/`, `/api/` and `/rev.json` are `no-store` and bypassed by the service
-  worker. **An open page follows the build:** `followBuild()` reloads once when `/rev.json`'s id
-  is not `QR_BUILD`, remembering the id first, so a mismatch costs one reload, never a loop.
+  worker. **An open page follows the build:** `followBuild()` reloads when `/rev.json`'s id is not
+  `QR_BUILD`, three tries a build at most and a minute apart, each remembered first, so never a
+  loop; where storage is refused it never reloads, and the page takes the new build on its next open.
   **State is re-read on open, on return to the front and every 15 s while the page shows** (his
   decision of 19 Oct 2026; never while hidden); `followBuild()` stays on open and return only, so a
   code on screen to a payer never reloads under them.
@@ -148,7 +151,8 @@ Read the note at the top of the file first; `npm test` re-asserts every number.
 
 ## iPhone standard
 
-`env(safe-area-inset-*)` read once into `--safetop`/`--safebot`; `viewport-fit=cover` with
+Every rule that sets a screen's own padding adds the safe area back, as `env(safe-area-inset-*)`
+or Ambient's `--amb-safe-*`, which read the same; `viewport-fit=cover` with
 `black-translucent` makes the top inset mandatory; the Dynamic Island is centred, so pad the
 strip, never move sideways; 44 px minimum from `--tap`; no field under 16 px; `dvh`, never
 `vh`.
@@ -171,6 +175,7 @@ The rest: `docs/DETAIL.md`.
 npm run build     # data/accounts.json -> public/
 npm test          # no network; current assertion count in MEMORY.md
 npm run check     # both
+npm run test:responsive   # 15 sizes in a browser (ENGINES=Chromium): before a push that changes a screen
 npm run dev       # build, then wrangler dev
 npm run deploy    # build, test, then wrangler deploy; the test is not optional
 ```
@@ -189,7 +194,7 @@ Things that bite:
   control bytes.
 - The suite decodes a large number of renders per run (current figure: `MEMORY.md`). Do not
   trim the size sweep.
-- `npm run deploy` in auto mode was refused by the classifier despite the standing yes (05 Nov 2026), so `.claude/settings.json` allows it (his yes of 27 Dec 2026). The rule matches that command exactly: run it alone, with no flag and no key typed before it (his cloud environment holds a placeholder `CLOUDFLARE_API_TOKEN`, which wrangler needs to start and the proxy replaces). From a cloud session the upload of a changed file in `public/` can fail with a 401, with nothing gone live: the way round is in qr-vault's `README.md`, Deploying, and his yes covers it too, for a green `main` level with GitHub. He has no computer (lost 17 Dec 2026) and works from a phone: never hand him a command or a script. If the deploy is refused, say so and stop. The design source is Ambient's: where its checkout does not stand beside this one, set `AMBIENT_DS` (`MEMORY.md`).
+- `npm run deploy` in auto mode was refused by the classifier despite the standing yes (05 Nov 2026), so `.claude/settings.json` allows it (his yes of 27 Dec 2026). The rule matches that command exactly: run it alone, with no flag and no key typed before it (his cloud environment holds a placeholder `CLOUDFLARE_API_TOKEN`, which wrangler needs to start and the proxy replaces). The upload that comes before it from a cloud session is under Deploying. He has no computer (lost 17 Dec 2026) and works from a phone: never hand him a command or a script. If the deploy is refused, say so and stop. The design source is Ambient's: where its checkout does not stand beside this one, set `AMBIENT_DS` (`MEMORY.md`).
 - Exporting codes as images: salt-command `engine/qr.mjs` stops at version 10 (AmBank is v11, fails); load `src/vendor/qrcode.js` through `vm` (its CJS export is empty). Files go to `backups/qr-codes/` (gitignored).
 - The saved image uses `toDataURL`, not `toBlob`: iOS allows `navigator.share` only inside the
   gesture, and awaiting `toBlob` loses it silently. `cardOf()` is synchronous and cached,
@@ -197,15 +202,22 @@ Things that bite:
 
 ## Deploying
 
-**Deploy:** `npm run deploy`, commit the `rev.json` stamp it writes, `git push origin main`. A
-green suite deploys and pushes without an ask: the standing yes is granted in root `CLAUDE.md`
-section 7. After any user-facing change, check from the Bash tool that the live
-`/rev.json` id matches and the headers survived: the Worker sets them itself, and
-`X-Robots-Tag` alone keeps the address out of a search index.
+The session that lands a change puts it live, from a cloud container: there is no laptop, and CI never deploys. A green suite
+pushes, merges and deploys without an ask, the upload included, for a green `main` level with GitHub. His standing yes, in his words:
+"yes, PRs merge when green always" (24 Dec 2026), "Merge when green always for all session" and "Auto merge, auto push auto deply"
+(27 Dec 2026). It works only on his environment that holds
+the Cloudflare key (`salt-command`), where a placeholder `CLOUDFLARE_API_TOKEN` lets wrangler start and the proxy puts the real key in,
+and with the Cloudflare connector on. Without either, say so and stop.
 
-```
-curl -sI https://<host>/ | grep -iE "x-robots-tag|content-security-policy"
-```
+1. `main` level with `origin/main`, the tree clean, its CI green; `npm ci`. Keep a copy of the live `/state.json`, and the live version's
+   id (`npx wrangler deployments list`): `npx wrangler rollback <id>` is the way back. The live commit is the one that brought in the id
+   at the live `/rev.json`: `git log --format=%h -S<id> -- public/rev.json | tail -1`.
+2. Where `git diff --stat <live commit> HEAD -- public` names a file, hand the files over first: `docs/DETAIL.md`, "The upload from a
+   cloud session". Wrangler's own upload is refused there, and nothing goes live when it is.
+3. `npm run deploy`, alone, with five minutes to run in. It builds, tests, finds nothing to upload and does the rest. The build keeps
+   the time in `rev.json` until the build itself changes, so nothing is owed to `main` afterwards.
+4. `npm run live`: the live site against what is committed, headers, files and codes. Then `/state.json` as it was, and `/admin/`,
+   signed out, still sent to Cloudflare Access. `X-Robots-Tag` alone keeps the address out of a search index.
 
 ## Deliberately not here
 

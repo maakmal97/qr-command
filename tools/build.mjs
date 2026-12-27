@@ -31,13 +31,13 @@ const PUB = path.join(REPO, "public");
 const STORE = path.join(REPO, "data", "accounts.json");
 const VALIDATOR = path.join(REPO, "tools", "store.js");
 
-/* The whole of what leaves the laptop.
+/* The whole of what ships.
  *
  * `acct` was added on 11 Aug 2026 at the owner's request, for the back of the coin: half the
  * point of the app is handing an account number to somebody, and a number nobody can read is no
  * use for that. It is a real change to what a stranger with the address can see, and it was made
  * deliberately rather than drifted into. Before it, an account number was recoverable only by
- * decoding a code, and only for six of the thirteen; now all thirteen are in the page as text.
+ * decoding a code, and only for some of them; now every one is in the page as text.
  * Everything else still stays behind: the payee's legal name, the owner, the group and the
  * DuitNow member number. */
 /* `bank` and `holder` were added on 25 Aug 2026, for accounts that have NO DuitNow code at all
@@ -55,10 +55,8 @@ const VALIDATOR = path.join(REPO, "tools", "store.js");
  * the name in tag 59 and anyone who scans one sees it; it WOULD BE new for an account with no code,
  * where nothing else would have carried it. It ships ONLY for accounts that have no payload, and
  * the leak check below asserts exactly that rather than being switched off. */
-/* `tag` was added on 26 Aug 2026: a short purpose label shown on the tile. It also makes the
- * tile take a row of its own, which is the only place in the bundle where one field has two
- * visible effects. That is deliberate and there is exactly one such account: a tagged account is
- * a featured one, and a featured one is not sharing its row. */
+/* `tag` was added on 26 Aug 2026: a short label that tells two accounts at one institution apart.
+ * The tagged row leads with its own name and wears its badge turned about. No account is featured. */
 /* `biller` and `ref1` added 4 Sep 2026, for JomPAY.
  *
  * A BILLER CODE IS PUBLIC BY DESIGN: PayNet issues it to a registered biller and it is printed
@@ -68,10 +66,10 @@ const VALIDATOR = path.join(REPO, "tools", "store.js");
  * REF-1 IS NOT, AND IT IS THE ONE FIELD HERE THAT IS A REACHABLE IDENTIFIER. It is his mobile
  * number, which unlike an account number can be called, messaged, and matched against a
  * messaging app or an account-recovery flow. It ships because a copy has to have something to
- * copy and the phone works with the radio off, exactly as `acct` does, and like `acct` it is
- * NEVER DRAWN: it reaches a banking app through the clipboard without appearing on screen or in
- * a screenshot of the coin. Anyone who views source still reads it. That is the same trade the
- * owner already made for account numbers on 11 Aug 2026, made again knowingly. */
+ * copy and the phone works with the radio off, exactly as `acct` does, and like `acct` it is never
+ * on the coin: since 14 Sep 2026 it stands on the JomPAY view, as the number does on Transfer.
+ * Anyone who views source reads it too. That is the same trade the owner already made for account
+ * numbers on 11 Aug 2026, made again knowingly. */
 const SHIP = ["key", "name", "brand", "payload", "acct", "maintenance", "bank", "holder",
               "bankMark", "holderMark", "tag", "ring", "biller", "ref1", "note"];
 
@@ -331,7 +329,7 @@ function auditPublic(doc, codes, V) {
     }
   }
 
-  /* The values that were meant to stay on the laptop must appear nowhere in the output (the repo keeps them, the bundle never carries them),
+  /* The values that were meant to stay in the repo must appear nowhere in the output,
    * EXCEPT inside a payload, where they are not the bundle's to remove.
    *
    * A DuitNow payload is an EMVCo TLV string and the account-holder name is a mandatory field
@@ -454,8 +452,8 @@ function auditPublic(doc, codes, V) {
     const html = read(path.join(PUB, page));
     if (/<script(?![^>]*\bsrc=)[^>]*>[\s\S]*?\S[\s\S]*?<\/script>/i.test(html)) die(page + " has an inline script; the CSP forbids it");
     if (/<style[^>]*>[\s\S]*?\S[\s\S]*?<\/style>/i.test(html)) die(page + " has an inline style block; the CSP forbids it");
-    if (/<[^>]+\sstyle\s*=/i.test(html)) die(page + " has an inline style attribute; the CSP forbids it: use a class");
-    if (/<[^>]+\son[a-z]+\s*=/i.test(html)) die(page + " has an inline handler attribute; the CSP forbids it: add the listener in the script");
+    if (/<[a-z](?:[^>"']|"[^"]*"|'[^']*')*?\sstyle\s*=/i.test(html)) die(page + " has an inline style attribute; the CSP forbids it: use a class");
+    if (/<[a-z](?:[^>"']|"[^"]*"|'[^']*')*?\son[a-z]+\s*=/i.test(html)) die(page + " has an inline handler attribute; the CSP forbids it: add the listener in the script");
   }
 
   return files.map(rel);
@@ -514,6 +512,10 @@ const said = (s) => s.replace(/__VERSION__/g, VERSION);
 const h = crypto.createHash("sha256");
 for (const [, src] of sources) h.update(said(lf(read(src))));
 h.update(lf(dataBody));
+// Every traced mark in one file, so a mark costs no extra request. Always written, even empty,
+// because it is in the stamped list and the service worker's shell expects it to exist.
+const marksBody = markFiles.length ? markFiles.map((f) => read(path.join(VENDOR, f))).join("\n") : "self.MARKS = self.MARKS || {};\n";
+h.update(lf(marksBody));
 const BUILD = h.digest("hex").slice(0, 12);
 
 const stamped = ["ambient.css", "app.css", "hour.js", "app.js", "qr-art.js", "qrcode.js", "marks.js", "data.js", "admin.js"];
@@ -521,6 +523,9 @@ const stamped = ["ambient.css", "app.css", "hour.js", "app.js", "qr-art.js", "qr
 // stays out of /admin/ and /api/ altogether, so an Access sign-in page can never be cached as it.
 const SHELL = ["./"].concat(stamped.filter((f) => f !== "admin.js").map((f) => "./" + f + "?v=" + BUILD));
 
+/* THE STAMP MOVES WITH THE BUILD, NOT WITH THE CLOCK: the same build made again keeps the time it was first made. A build that always wrote a
+ * new time gave every deploy of a clean main one more changed file, and from a cloud session that one upload is refused. */
+const before = (() => { try { return JSON.parse(read(path.join(PUB, "rev.json"))); } catch (e) { return {}; } })();
 fs.mkdirSync(PUB, { recursive: true });
 for (const f of walk(PUB)) if (/\.(html|js|css|json|webmanifest)$/i.test(f)) fs.rmSync(f);
 
@@ -532,11 +537,7 @@ for (const [name, src] of sources) {
 write(path.join(PUB, "data.js"), dataBody + 'self.QR_BUILD = "' + BUILD + '";\n');
 /* no face ships (17 Nov 2026): Ambient's type is the device's own, so public/fonts/ is gone */
 fs.rmSync(path.join(PUB, "fonts"), { recursive: true, force: true });
-// Every traced mark in one file, so a mark costs no extra request. Always written, even empty,
-// because it is in the stamped list and the service worker's shell expects it to exist.
-write(path.join(PUB, "marks.js"),
-  markFiles.length ? markFiles.map((f) => read(path.join(VENDOR, f))).join("\n")
-                   : "self.MARKS = self.MARKS || {};\n");
+write(path.join(PUB, "marks.js"), marksBody);
 write(path.join(PUB, "sw.js"),
   read(path.join(APP, "sw.js"))
     .replace(/__BUILD__/g, BUILD)
@@ -562,7 +563,7 @@ write(path.join(PUB, "manifest.webmanifest"), JSON.stringify({
 write(path.join(PUB, "rev.json"), JSON.stringify({
   id: BUILD,
   codes: codes.length,
-  built: new Date().toISOString(),
+  built: before.id === BUILD && before.built ? before.built : new Date().toISOString(),
 }, null, 2) + "\n");
 
 const shipped = auditPublic(doc, codes, V);
@@ -588,16 +589,14 @@ console.log("  " + codes.length + " codes, " + shipped.length + " files in publi
 console.log("  shipped per account: " + SHIP.join(", "));
 console.log("  dropped: " + [...new Set(doc.accounts.flatMap(Object.keys))].filter((k) => !SHIP.includes(k)).join(", ") +
             ", plus the top-level payee, owners and groups");
-console.log("  the page displays the provider name and the code, and NEVER an account number:");
-console.log("    the number goes to the clipboard without being drawn. It still SHIPS in data.js,");
-console.log("    because a copy needs something to copy, so every account number remains readable");
-console.log("    to anyone who views source. That is unchanged, and it is not what taking it off");
-console.log("    the screen was for.");
+console.log("  the page shows the provider name and the code, and on Transfer the account number,");
+console.log("    never on the coin. Every account number SHIPS in data.js, because a copy needs");
+console.log("    something to copy, so each is readable to anyone with the address.");
 /* PRINTED EVERY RUN, because Ref-1 is not another account number and the difference matters.
  * An account number can only receive money. A mobile number can be called, messaged, and
  * matched against a messaging app or an account-recovery flow, so shipping one is a wider
- * disclosure than the 11 Aug decision that put account numbers in the bundle. It is drawn
- * nowhere, exactly like `acct`, but it is readable to anyone who views source. */
+ * disclosure than the 11 Aug decision that put account numbers in the bundle. It is drawn on the
+ * JomPAY view, as `acct` is on Transfer, and it is readable to anyone who views source. */
 {
   /* `codes`, not `shipped`. auditPublic returns FILE PATHS, so `shipped.filter(c => c.biller)`
    * was an array of strings filtered on a property none of them has: always empty, no error,
@@ -609,7 +608,7 @@ console.log("    the screen was for.");
                 jp.map((c) => c.key + " biller " + c.biller).join(", ") + ".");
     console.log("    The BILLER CODE is public by design; PayNet issues it and it is printed on");
     console.log("    every bill. REF-1 IS NOT: it ships so the clipboard has something to copy,");
-    console.log("    it is drawn nowhere, and it is readable to anyone who views source. Where it");
+    console.log("    it is drawn on the JomPAY view, and readable to anyone who views source. Where it");
     console.log("    is a mobile number that is a reachable identifier, not just an address that");
     console.log("    can receive money.");
   }

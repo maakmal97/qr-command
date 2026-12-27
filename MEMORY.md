@@ -62,8 +62,8 @@ Versions: `package.json` (wrangler, `@napi-rs/canvas`); `compatibility_date` in 
 
 ## Testing
 `test/verify.mjs`: the assertion count is printed by `npm test`; no network; decodes about a thousand renders per run; section 7 runs the shipped `app.js` against a stub page (timers and idle callbacks driven by hand).
-`test/responsive.cjs`: optional browser sweep using Playwright and its installed browsers (`ENGINES=Chromium` runs one engine); mocks
-state and admin writes and checks the built `public/`.
+`test/responsive.cjs`: the browser sweep of the built `public/`, state and admin writes mocked. GitHub does not run it and Playwright is
+not a dependency here: a cloud session has it (Chromium, so `ENGINES=Chromium`), a fresh clone does not.
 
 ## Finance vault plan (artifact)
 The nine-stage plan (Access on Salt QR, payer links, design on Ambient, encrypted vault, statements, salt-command link, analysis) is the private artifact https://claude.ai/artifact/Y4gP3YSf7bwLBjLxhWFKgq, drawn on Ambient since 14 Nov 2026; version 6 (15 Nov 2026) is on Ambient 0.7.1 (`origin/main` `cce619a`), its decisions using 0.7.1's decision part (a `role="status"` line, a record view when no database exists or a write is refused with `invalid_argument`).

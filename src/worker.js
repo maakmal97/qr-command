@@ -156,21 +156,26 @@ function isState(raw) {
 }
 
 /* The self-lifting maintenance guard. MAINTENANCE_UNTIL is an ISO timestamp; while now is before
- * it, everything answers 503, assets included. Absent, empty or unparseable does nothing. */
-const MAINT_TEXT = "The store is currently under maintenance. We are open for business again at 00:01 midnight of October 5.";
-const MAINT_PAGE = '<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8">' +
+ * it, everything answers 503, assets included. Absent, empty or unparseable does nothing. The page
+ * says when it lifts, read from the stamp in Malaysia's time (UTC+8, no summer time), the minute
+ * rounded up, in the words Salt Counter's page uses. */
+const backOn = (until) => {
+  const s = new Date(Math.ceil(until / 6e4) * 6e4 + 288e5).toUTCString();   // Mon, 05 Oct 2026 00:01:00 GMT
+  return "Under maintenance. Back on " + s.slice(5, 16) + " at " + s.slice(17, 22) + ".";
+};
+const maintPage = (until) => '<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8">' +
   '<meta name="viewport" content="width=device-width, initial-scale=1"><title>Maintenance</title>' +
-  '<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;' +
+  '<style>body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;' +
   'padding:16px;box-sizing:border-box;font:18px/1.5 system-ui,sans-serif;text-align:center}' +
-  'p{max-width:28em}</style></head><body><p>' + MAINT_TEXT + '</p></body></html>';
+  'p{max-width:28em}</style></head><body><p>' + backOn(until) + '</p></body></html>';
 
 function maintenance(request, env) {
   const until = Date.parse((env && env.MAINTENANCE_UNTIL) || "");
   if (!(Date.now() < until)) return null;
   const base = { "cache-control": "no-store", "retry-after": String(Math.ceil((until - Date.now()) / 1000)) };
   if ((request.headers.get("accept") || "").includes("text/html")) {
-    return new Response(MAINT_PAGE, { status: 503, headers: { ...base,
-      "content-type": "text/html; charset=utf-8", "x-robots-tag": SECURITY["x-robots-tag"],
+    return new Response(maintPage(until), { status: 503, headers: { ...SECURITY, ...base,
+      "content-type": "text/html; charset=utf-8",
       "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'" } });
   }
   return new Response(JSON.stringify({ ok: false, error: "maintenance" }), { status: 503,

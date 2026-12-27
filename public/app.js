@@ -1,9 +1,9 @@
 /* Pay - the read-only phone app.
  *
  * Two screens. The accounts, which is where the app opens, and one code. Nothing else is
- * displayed and nothing else is shipped: data.js carries a key, a display name, a brand colour
- * and the payload, and that is the whole record. No legal name, no account number, no owner, no
- * edit path. Editing happens on the laptop, against the master.
+ * displayed. data.js carries the closed list of fields in tools/build.mjs (SHIP), the account
+ * number among them; the owner, the group and the member number never ship. Nothing is edited
+ * here: /admin/ hides and orders, and an account is an edit in the repository.
  *
  * On saving, and why there is no Save button. The code is drawn to look like a physical token
  * resting on the page: a real shadow under it, a lit edge on top, and it presses in under a
@@ -292,15 +292,11 @@
   /* THE COIN HAS ONE SIDE. There was a reverse: struck metal carrying the account number, which
    * you reached by turning the coin over, and copying meant showing the number first.
    *
-   * The number does not have to be on screen to be useful. "Copy account number" puts it
-   * straight on the clipboard, so it goes from the phone into a banking app without ever being
-   * displayed, read over a shoulder, or caught in a screenshot of the code. That removed the
-   * only reason the coin turned over, so the whole reverse went with it: the second canvas, the
-   * 3D flip, and PayNet's brand graphic, which was there to label a face that no longer exists.
-   *
-   * Owner's decision, 25 Aug 2026. Note what it does NOT do: `acct` still ships in data.js,
-   * because a copy has to have something to copy and the phone works offline. The number is out
-   * of sight, not out of the bundle. */
+   * The whole reverse went (owner, 25 Aug 2026): the second canvas, the 3D flip, and PayNet's
+   * brand graphic, which was there to label a face that no longer exists. Since 14 Sep 2026 the
+   * number stands on the Transfer view, as text that copies on a tap, and never on the coin.
+   * `acct` ships in data.js, because a copy has to have something to copy and the phone works
+   * offline. */
 
   /* UNDER MAINTENANCE. One reading of one normalised boolean, in one place, and everything that
    * could put a code or a number in front of somebody asks it first.
@@ -461,9 +457,9 @@
   /* THE PAGE FOLLOWS THE BUILD (owner, 15 Sep 2026). The service worker takes a new build over
    * on the next open, but a page left open on the phone kept running the old script until it
    * was closed. So on every return to the front the page reads /rev.json, which the Worker
-   * serves uncached and the service worker never touches, and reloads itself once when the id
-   * there is not its own. Offline the read fails and nothing happens. The id is remembered
-   * before reloading, so a bundle and its rev disagreeing could cost one reload, never a loop. */
+   * serves uncached and the service worker never touches, and reloads itself when the id there is
+   * not its own, three tries a build at most. Offline the read fails and nothing happens. Each
+   * try is remembered before reloading, so a bundle and its rev disagreeing is never a loop. */
   function followBuild() {
     if (!self.fetch || BUILD === "dev") return;
     fetch("rev.json", { cache: "no-store", credentials: "omit" })
@@ -583,6 +579,7 @@
     var v = viewOf(a);
     document.body.setAttribute("data-view", v);
     fillDue(a);
+    var was = document.body.classList.contains("maintenance");
 
     if (down(a)) {
       /* NOTHING SCANNABLE OR COPIABLE IS DRAWN AT ALL. The canvas is cleared rather than
@@ -596,10 +593,11 @@
       document.body.classList.add("maintenance");
       elCoin.setAttribute("aria-label", a.name + " is under maintenance and its code is not shown");
       elBtn.setAttribute("aria-label", a.name + " is under maintenance");
-      say("");
+      if (!was) say(a.name + " is under maintenance");   // told once, as it begins, and never on a repaint
       return { plain: false, fellBack: false, maintenance: true };
     }
     document.body.classList.remove("maintenance");
+    if (was) sayTap();   // lifted while it was open: the line under it is the view's own again
     if (v !== "qr") {
       // Text, not a coin. The canvas is cleared rather than left holding the last code under
       // a display:none, which would still be a code on the page.
@@ -633,6 +631,7 @@
    * a link's amount and reference sit just above the label and copy on a tap, so it names both. */
   function sayTap() {
     var a = CODES[idx];
+    if (down(a)) return;   // there is nothing to tap; paint() says why
     say(viewOf(a) !== "qr" ? "Tap a value to copy" : dueRows(a).length ? "Tap the code to save, a value to copy" : "Tap to save", false);
   }
 
