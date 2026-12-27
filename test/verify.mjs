@@ -583,13 +583,14 @@ const SAFE = QRArt.DEFAULTS.safePhysicalPx;
     /document\.addEventListener\("visibilitychange", function \(\) \{[\s\S]{0,160}?read\(\);\s*followBuild\(\);/.test(appJsSrc));
   /* ONE WRITE, AND IT IS INSIDE THE GATE. The Worker puts to the namespace in exactly one place,
    * after identity() has answered, and reads it in exactly one. */
-  ok("the Worker writes the namespace once, behind the token check, and answers {} when it cannot read",
+  ok("the Worker writes the namespace once, behind the token check, and says 503 when it cannot read",
     (function () {
       const w = read(path.join(REPO, "src", "worker.js"));
       const puts = w.match(/QR_STATE\.put\(/g) || [];
       return /env\.QR_STATE\.get\("state"\)/.test(w) && puts.length === 1 &&
              /const who = await identity\(request, env\);\s*if \(!who\) \{[\s\S]*?QR_STATE\.put\(/.test(w) &&
-             !/QR_STATE\.(?:delete|list)/.test(w) && /body = "{}";/.test(w);
+             !/QR_STATE\.(?:delete|list)/.test(w) &&
+             /catch \(e\) \{ return json\(\{ ok: false, error: "unread" \}, 503\); \}/.test(w) && !/body = "{}";/.test(w);
     })());
   ok("the build normalises the flag rather than shipping whatever the master had",
     /rec\.maintenance = a\.maintenance === true;/.test(read(path.join(REPO, "tools", "build.mjs"))));
@@ -1962,6 +1963,32 @@ const hit = (url, init) => worker.fetch(new Request("https://pay.example" + url,
   ok("what was written is what /state.json now serves, publicly and no-store",
     (await (await call(envOff, "/state.json")).text()) === kv.store.get("state") &&
     (await call(envOff, "/state.json")).headers.get("cache-control") === "no-store, must-revalidate");
+
+  /* A FAILURE IS NOT AN EMPTY STORE (27 Dec 2026). A KV read that threw used to answer 200 {}, the
+   * answer of a namespace that holds nothing, and /admin/ took it for one: the next Save wrote the
+   * build's flags over every suspension made from the phone. */
+  const stateOf = async (qr, method) => {
+    const res = await call({ ...mockEnv(), QR_STATE: qr }, "/state.json", { method: method || "GET" });
+    return { status: res.status, body: await res.text(), h: res.headers };
+  };
+  const headed = (x) => x.h.get("cache-control") === "no-store, must-revalidate" &&
+    /application\/json/.test(x.h.get("content-type") || "") && Object.keys(SECURITY).every((k) => x.h.get(k));
+  const outage = { get: async () => { throw new Error("KV GET failed: 500"); } };
+  const outG = await stateOf(outage), outH = await stateOf(outage, "HEAD"), unbound = await stateOf(undefined);
+  ok("a KV read that throws answers 503 and never 200, to GET and HEAD alike, with the same headers",
+    outG.status === 503 && outH.status === 503 && headed(outG) && headed(outH) && JSON.parse(outG.body).error === "unread",
+    outG.status + " " + outH.status + " " + outG.body);
+  ok("a missing QR_STATE binding is a failed read too, not an empty store", unbound.status === 503, unbound.status);
+  const missG = await stateOf({ get: async () => null });
+  ok("a namespace that holds nothing still answers 200 {}, so the first Save works",
+    missG.status === 200 && missG.body === "{}" && headed(missG), missG.status + " " + missG.body);
+  const hurt = [];
+  for (const v of ["{nope", "", "null", "[]", "7", "{}", '{"order":[]}', '{"maintenance":[]}', '{"maintenance":{"spay":"yes"}}']) {
+    const x = await stateOf({ get: async () => v });
+    if (x.status !== 500 || JSON.parse(x.body).error !== "damaged" || !headed(x)) hurt.push(v + " -> " + x.status + " " + x.body);
+  }
+  ok("a stored value that is not a state answers 500 damaged: not an outage, not an empty store", hurt.length === 0, hurt.join("; "));
+
   ok("a body that is not JSON is a 400 and a body over the cap is a 413",
     (await call(envOn, "/api/state", withCookie(token, { method: "POST", headers: { "content-type": "application/json" }, body: "{nope" }))).status === 400 &&
     (await call(envOn, "/api/state", withCookie(token, { method: "POST", headers: { "content-type": "application/json" }, body: "{\"order\":[\"" + "a".repeat(9000) + "\"]}" }))).status === 413);
@@ -2048,6 +2075,83 @@ section("5. The service worker's guards");
     !/QR_STATE|wrangler|localStorage/.test(adminJs));
   ok("the admin script never touches a payload or an account number",
     !/payload|acct|ref1/.test(adminJs));
+
+  /* THE SHIPPED admin.js, RUN against a stub page. SAVE IS SHUT UNTIL A READ HAS SUCCEEDED (27 Dec
+   * 2026): a Save writes every account, so one made after a failed read would write the build's flags
+   * over what was set from the phone. `answer` is what /state.json does. */
+  const runAdmin = async (answer) => {
+    const posts = [];
+    const stub = () => {
+      const cl = new Set(), attrs = {}, on = {};
+      const el = { children: [], dataset: {}, style: { setProperty() {} }, textContent: "", disabled: false, on, attrs,
+        classList: { add: (c) => cl.add(c), remove: (c) => cl.delete(c), contains: (c) => cl.has(c),
+          toggle: (c, v) => { v ? cl.add(c) : cl.delete(c); } },
+        setAttribute(k, v) { attrs[k] = v; }, focus() {},
+        appendChild(c) { el.children.push(c); return c; }, addEventListener(t, f) { on[t] = f; } };
+      return el;
+    };
+    const byId = { rows: stub(), save: stub(), say: stub(), who: stub() };
+    byId.save.disabled = /id="save"[^>]*\bdisabled/.test(adminHtml);
+    const codesIn = [{ key: "one", name: "One", bank: "One", maintenance: false }, { key: "two", name: "Two", bank: "Two", maintenance: false }];
+    const reply = (status, text) => ({ ok: status >= 200 && status < 300, status, json: async () => JSON.parse(text) });
+    new Function("self", "window", "document", "fetch", adminJs)(
+      { QR_CODES: codesIn }, { addEventListener() {} }, { getElementById: (id) => byId[id], createElement: stub },
+      async (url, init) => {
+        if (init && init.method === "POST") { posts.push({ url, state: JSON.parse(init.body), init }); return reply(200, '{"ok":true}'); }
+        if (url === "/state.json") return answer(reply);
+        return reply(200, '{"ok":true,"email":"owner@example.test"}');
+      });
+    const settle = async () => { for (let k = 0; k < 4; k++) await new Promise((r) => setImmediate(r)); };
+    await settle();
+    return { posts, byId, settle, rows: byId.rows.children,
+      off: () => byId.rows.children.map((li) => li.dataset.key + ":" + li.classList.contains("off")).join(" "),
+      flip: (i) => byId.rows.children[i].sw.on.click(),
+      // the listener itself, whatever `disabled` says: a shut button is not the only thing in the way of a post
+      press: async () => { byId.save.on.click(); await settle(); } };
+  };
+  const failed = {
+    "a read that throws": () => { throw new Error("offline"); },
+    "a 503": (reply) => reply(503, '{"ok":false,"error":"unread"}'),
+    "a 503 with a whole state in it": (reply) => reply(503, '{"maintenance":{},"order":[]}'),
+    "a 200 that is not JSON": (reply) => reply(200, "<html>"),
+    "a 200 that is not a state": (reply) => reply(200, '{"order":["one"]}'),
+    "a 200 null": (reply) => reply(200, "null"),
+    "a 500 that does not say damaged": (reply) => reply(500, "<html>"),
+  };
+  for (const [what, answer] of Object.entries(failed)) {
+    const a = await runAdmin(answer);
+    for (let i = 0; i < a.rows.length; i++) a.flip(i);
+    const shut = a.byId.save.disabled;
+    await a.press();
+    ok("after " + what + " Save is shut, the page says to reload, and no POST leaves it",
+      shut && a.byId.save.disabled && a.posts.length === 0 && /could not be read/.test(a.byId.say.textContent) && /Reload/.test(a.byId.say.textContent),
+      "shut " + shut + ", posts " + a.posts.length + ", says " + a.byId.say.textContent);
+  }
+  {
+    const a = await runAdmin((reply) => reply(200, '{"maintenance":{"one":true,"two":false},"order":["two","one"]}'));
+    const was = a.off(), shut = a.byId.save.disabled;
+    a.flip(0);
+    const open = !a.byId.save.disabled;
+    await a.press();
+    ok("after a good read Save works as it did: shut until a change, then one whole state posted as JSON",
+      was === "two:false one:true" && shut && open && a.posts.length === 1 && a.posts[0].url === "/api/state" &&
+      a.posts[0].init.headers["content-type"] === "application/json" &&
+      JSON.stringify(a.posts[0].state) === '{"maintenance":{"two":true,"one":true},"order":["two","one"]}' &&
+      a.byId.save.disabled && /^Saved/.test(a.byId.say.textContent), JSON.stringify(a.posts.map((p) => p.state)) + " " + was);
+    const m = await runAdmin((reply) => reply(200, "{}"));
+    m.flip(0);
+    await m.press();
+    ok("on an empty namespace the first Save still works",
+      m.posts.length === 1 && JSON.stringify(m.posts[0].state.maintenance) === '{"one":true,"two":false}');
+    /* A DAMAGED VALUE CAN ONLY BE REPAIRED BY A SAVE, so Save opens there, with every account hidden:
+     * a code comes back only where he turns it on himself. */
+    const d = await runAdmin((reply) => reply(500, '{"ok":false,"error":"damaged"}'));
+    const words = d.byId.say.textContent, all = d.off(), can = !d.byId.save.disabled;
+    await d.press();
+    ok("a damaged stored state hides every account, says so, and can be saved over: nothing is lifted in silence",
+      all === "one:true two:true" && can && /damaged/.test(words) && /hidden/.test(words) &&
+      d.posts.length === 1 && JSON.stringify(d.posts[0].state.maintenance) === '{"one":true,"two":true}', words + " | " + all);
+  }
 }
 
 /* ====================================================== 6. the build is coherent */
@@ -2180,7 +2284,7 @@ async function runApp(opts) {
   const accounts = shipped.map((c) => Object.assign({}, c, { maintenance: false }));
   const box = { clientWidth: 390, clientHeight: 700 };
   const calls = { aborted: 0, state: 0, rev: 0, draws: [], reloads: 0 };
-  let served = { maintenance: {}, order: [] };
+  let served = { maintenance: {}, order: [] }, status = 200;
   let gate = null, fontsDone = null;
   let now = 0, nextId = 1;
   const timers = new Map(), idles = [];
@@ -2263,7 +2367,7 @@ async function runApp(opts) {
     fetch: async (url, init) => {
       if (/^state\.json/.test(url)) { calls.state++;
         if (gate) await Promise.race([gate, new Promise((_, no) => { if (init && init.signal) init.signal.addEventListener("abort", () => { calls.aborted++; no(new Error("aborted")); }); })]);
-        return { ok: true, json: async () => JSON.parse(JSON.stringify(served)) }; }
+        return { ok: status === 200, status, json: async () => JSON.parse(JSON.stringify(served)) }; }
       if (/^rev\.json/.test(url)) { calls.rev++; return { ok: true, json: async () => ({ id: opts.newBuild || "testbuild" }) }; }
       return { ok: false, json: async () => null };
     },
@@ -2288,7 +2392,7 @@ async function runApp(opts) {
 
   const flush = () => new Promise((r) => setImmediate(r));
   const api = {
-    calls, accounts, box, style, document: document_, coin: byId.coin, body: document_.body, nav, loc, served: (s) => { served = s; },
+    calls, accounts, box, style, document: document_, coin: byId.coin, body: document_.body, nav, loc, served: (s, code) => { served = s; status = code || 200; },
     reads: () => calls.state,
     remembered: () => (store.has("pay-state") ? store.get("pay-state") : null),
     async advance(ms) {
@@ -2423,8 +2527,8 @@ async function runApp(opts) {
     ok("and once it has answered, the next return reads again", app.reads() === r0 + 2, "reads " + (app.reads() - r0));
   }
 
-  /* AN EMPTY ANSWER IS NOT A STATE (27 Dec 2026). The Worker answers a KV miss or outage with {}.
-   * That used to replace what the phone had read and be remembered, so one failed read put every
+  /* AN EMPTY ANSWER IS NOT A STATE (27 Dec 2026). The Worker answers a KV miss with {}, and
+   * until 2.2.2 an outage too. That used to replace what the phone had read and be remembered, so one failed read put every
    * suspended code back on screen. A full state with an empty maintenance object still lifts. */
   {
     const app = await runApp();
@@ -2440,6 +2544,11 @@ async function runApp(opts) {
     app.served({ order: [B] });
     await app.advance(15000);
     ok("nor does an answer that carries no maintenance object", app.blank() && app.remembered() === kept);
+    for (const code of [503, 500]) {
+      app.served({ maintenance: {}, order: [] }, code);   // even with a whole state in the body
+      await app.advance(15000);
+      ok("nor does a " + code + ", whatever its body says", app.blank() && app.remembered() === kept);
+    }
     app.served({ maintenance: {}, order: [] });
     await app.advance(15000);
     ok("a whole state that suspends nothing still lifts it", !app.blank());

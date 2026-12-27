@@ -121,6 +121,9 @@ Read the note at the top of the file first; `npm test` re-asserts every number.
   appears exactly once, after the identity check, asserted. **A valid token opens only for
   `OWNER_EMAIL`** (exact, case and spaces aside; his yes of 05 Nov 2026): the Access application
   is shared with the Salt surfaces, so its policy is not this app's alone to keep.
+- **A failed read is never an empty store** (27 Dec 2026): `/state.json` answers 503 when KV cannot be read, 500 `damaged`
+  for a stored value that is not a state, and `{}` only for a namespace that holds nothing. The page keeps Save shut until a read
+  has succeeded; on `damaged` it opens with every account hidden, since only a Save can repair it.
 - The page reads `/state.json` and `/api/me` and writes `/api/state`, nothing else, asserted.
   Nothing deploys after a state change.
 

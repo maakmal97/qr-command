@@ -145,6 +145,16 @@ function cleanState(raw) {
   return { maintenance, order, at: new Date().toISOString() };
 }
 
+/* Whether a stored value is one cleanState could have written: a maintenance object of booleans.
+ * Only a hand edit in the dashboard can make it anything else. */
+function isState(raw) {
+  try {
+    const m = JSON.parse(raw).maintenance;
+    return !!m && typeof m === "object" && !Array.isArray(m) &&
+           Object.values(m).every((v) => typeof v === "boolean");
+  } catch (e) { return false; }
+}
+
 /* The self-lifting maintenance guard. MAINTENANCE_UNTIL is an ISO timestamp; while now is before
  * it, everything answers 503, assets included. Absent, empty or unparseable does nothing. */
 const MAINT_TEXT = "The store is currently under maintenance. We are open for business again at 00:01 midnight of October 5.";
@@ -184,16 +194,19 @@ export default {
     /* /state.json - what changes without a deploy. Public, read only, never cached anywhere: a
      * suspended code still being served from a cache is the one failure this exists to prevent.
      * It carries account keys, booleans and an order; the keys are already public in data.js.
-     * A miss, an empty namespace or a KV outage answers {} and the phone keeps what it last saw. */
+     *
+     * A FAILURE IS NOT AN EMPTY STORE (27 Dec 2026). {} is a namespace that holds nothing, and only
+     * that. A read that failed answers 503, and a stored value that is not a state 500 "damaged":
+     * until 2.2.2 all three were 200 {}, and a Save on /admin/ after a failed read wrote the build's
+     * flags over every suspension. Every reader keeps what it last saw on an answer that is not ok;
+     * only /admin/ tells "damaged" apart, because a Save is what repairs it. */
     if (url.pathname === "/state.json" && (method === "GET" || method === "HEAD")) {
-      let body = "{}";
-      try {
-        if (env.QR_STATE) {
-          const raw = await env.QR_STATE.get("state");
-          if (raw) { JSON.parse(raw); body = raw; }   // parse to refuse malformed JSON, then pass through
-        }
-      } catch (e) { body = "{}"; }
-      return new Response(body, {
+      let raw;
+      try { raw = await env.QR_STATE.get("state"); }   // no binding throws here too, and is a failed read
+      catch (e) { return json({ ok: false, error: "unread" }, 503); }
+      if (raw === null || raw === undefined) raw = "{}";
+      else if (!isState(raw)) return json({ ok: false, error: "damaged" }, 500);
+      return new Response(raw, {
         status: 200,
         headers: {
           "content-type": "application/json; charset=utf-8",
