@@ -189,7 +189,7 @@ Things that bite:
   control bytes.
 - The suite decodes a large number of renders per run (current figure: `MEMORY.md`). Do not
   trim the size sweep.
-- `npm run deploy` in auto mode was refused by the classifier despite the standing yes (05 Nov 2026). He has no computer (lost 17 Dec 2026) and works from a phone: never hand him a command or a script. If the deploy is refused, say so and stop. The design source is Ambient's: where its checkout does not stand beside this one, set `AMBIENT_DS` (`MEMORY.md`).
+- `npm run deploy` in auto mode was refused by the classifier despite the standing yes (05 Nov 2026), so `.claude/settings.json` allows it (his yes of 27 Dec 2026). The rule matches that command exactly: run it alone, with no flag and no key typed before it. He has no computer (lost 17 Dec 2026) and works from a phone: never hand him a command or a script. If the deploy is refused, say so and stop. The design source is Ambient's: where its checkout does not stand beside this one, set `AMBIENT_DS` (`MEMORY.md`).
 - Exporting codes as images: salt-command `engine/qr.mjs` stops at version 10 (AmBank is v11, fails); load `src/vendor/qrcode.js` through `vm` (its CJS export is empty). Files go to `backups/qr-codes/` (gitignored).
 - The saved image uses `toDataURL`, not `toBlob`: iOS allows `navigator.share` only inside the
   gesture, and awaiting `toBlob` loses it silently. `cardOf()` is synchronous and cached,
