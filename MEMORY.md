@@ -33,7 +33,7 @@ reads on the Transfer view, carried to Salt Counter by its paysync).
 Ambient since 17 Nov 2026 (salt-ds until then): the repository `ambient-ds`, its `src/tokens.css` and `ambient.css`,
 pulled whole and locked by `tools/designsync.mjs` (Ambient's `consumer/designsync.mjs`). Where the
 checkout does not stand beside this one, set `AMBIENT_DS`. The version and commit pulled are in `tools/ambient.lock.json`
-(0.7.93 on 28 Dec 2026: `--amb-h`, the height a person sees, and `--amb-under`, what Chrome on Android counts below it; 0.7.91, the admin's Save strip in the cards' colour; 0.7.90 draws this app's icon; since 0.7.88 Flare's accent is an orchid, no longer a hot pink). The
+(0.7.95 on 28 Dec 2026: 0.7.93 brought `--amb-h`, the height a person sees; nothing here reads `--amb-under`, 0px since 0.7.95; 0.7.91, the admin's Save strip in the cards' colour; 0.7.90 draws this app's icon; since 0.7.88 Flare's accent is an orchid, no longer a hot pink). The
 suite counts every accent the app draws, each with its ground, and a focus ring that can fall on the sky is the first ink. The public page uses Ambient's shell, split panes, codeframe and plate; the admin
 uses the app's own controls. Carried: `ambient.css` and `hour.js`; not yet `ambient.js`, `icons.svg`.
 The mood clock is Ambient's `hour.js` (since 0.7.52, replacing this app's `mood.js`): `<html>` carries

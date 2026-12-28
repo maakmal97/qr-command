@@ -144,7 +144,8 @@ for none. For about two minutes after a deploy some of Cloudflare's edges still 
 
 - **The foot of the glass.** 2.2.6 stood the two views and the Save strip `--amb-under` above the foot. On the owner's Android phone
   (28 Dec 2026) `100dvh` counted a 56 px toolbar and the fixed box did not, so the list ended 56 px short with an empty band under it.
-  Since 2.2.7 each reaches the foot and holds the 56 px as padding inside it: right whichever of the two a browser gets wrong.
+  Since 2.2.7 each reaches the foot. 2.2.7 also held the 56 px as padding inside it; 2.2.8 took that out, since a fixed box never
+  counts the toolbar (Ambient 0.7.95, read in Chromium's source).
 
 - Two tiers: `--dur`/`--ease` 300 ms `cubic-bezier(.22,.8,.36,1)` for screens, zoom and flip;
   `--dur-fast`/`--ease-fast` 140 ms `cubic-bezier(.22,1,.36,1)` for anything answering a
