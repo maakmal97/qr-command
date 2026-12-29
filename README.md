@@ -98,9 +98,9 @@ Two things follow, and the second is the one worth knowing:
   than a different layout.
 
 The site sets `X-Robots-Tag: noindex`, so it stays out of search engines. **The repository is
-private and must stay private**, which is a stricter bar than the site itself: a page behind an
-unadvertised address is not the same exposure as a file that GitHub scrapes, indexes and
-archives permanently.
+public by his word of 29 Dec 2026**, for free Actions minutes, and he was told first what that
+gives away: his legal name, every account and the whole history, for good. GitHub is scraped and
+archived, so making it private again takes nothing back.
 
 ## The coin, and why there is no Save button
 

@@ -223,7 +223,7 @@ and with the Cloudflare connector on. Without either, say so and stop.
 ## Deliberately not here
 
 No Cloudflare Access on the public page: a DuitNow code can only receive money (the repo itself
-is private: `MEMORY.md`, Visibility). No `_headers` file: the Worker sets every header. jsQR is not
+is public: `MEMORY.md`, Visibility). No `_headers` file: the Worker sets every header. jsQR is not
 shipped (130 KB); the runtime safety net is the plain-code fallback.
 
 Read @MEMORY.md beside this file (current facts) before the first action.

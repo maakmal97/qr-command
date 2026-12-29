@@ -1166,7 +1166,7 @@ self.QRArt = (function () {
    * The picture is taller than the old card, so its PNG is larger: in Chromium, Ryt Bank's was
    * 1,010 KB at 1200 by 1272 and is about 1.6 MB at 1200 by 1800. The look is what was asked. */
   var SKY_OF_MID = 0.85, FOOT = 0.13;
-  var SKY_LAGOON = { base: [27, 45, 77], mesh: [[27, 122, 154], [0, 136, 27], [0, 133, 96]], opacity: 0.6 };
+  var SKY_LAGOON = { base: [27, 45, 77], mesh: [[27, 122, 154], [6, 116, 38], [6, 114, 92]], opacity: 0.6 };
 
   function skyOf(opts) {
     var s = opts && opts.sky, ok = function (c) {
@@ -1214,12 +1214,12 @@ self.QRArt = (function () {
     g.fillRect(0, 0, W, H);
     var sh = Math.round(mid * SKY_OF_MID);
     var layer = makeCanvas(canvas, W, sh), lg = layer.getContext("2d");
-    ellipseLayer(lg, W, sh, 0, 0.58, 0.98, 0.86, sky.mesh[0], 0.16, 0.80);
-    ellipseLayer(lg, W, sh, 0.64, 0.48, 0.50, 0.50, sky.mesh[2], 0, 0.74);
-    ellipseLayer(lg, W, sh, 1, 0, 0.74, 0.80, sky.mesh[1], 0.14, 0.78);
+    ellipseLayer(lg, W, sh, 0, 0.46, 0.80, 0.64, sky.mesh[0], 0, 1);
+    ellipseLayer(lg, W, sh, 0.56, 0.36, 0.64, 0.56, sky.mesh[2], 0, 1);
+    ellipseLayer(lg, W, sh, 1, 0, 0.96, 0.92, sky.mesh[1], 0, 1);
     var fade = lg.createLinearGradient(0, 0, 0, sh);
-    fade.addColorStop(0.5, rgba(sky.base, 0));
-    fade.addColorStop(0.96, rgba(sky.base, 1));
+    fade.addColorStop(0.4, rgba(sky.base, 0));
+    fade.addColorStop(1, rgba(sky.base, 1));
     lg.fillStyle = fade;
     lg.fillRect(0, 0, W, sh);
     g.globalAlpha = sky.opacity;

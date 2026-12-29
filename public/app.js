@@ -980,7 +980,8 @@
   }
 
   /* The sky as the page paints it this minute: Ambient's base and three mesh stops, read from
-   * the tokens hour.js drives, and the .sky's own opacity. A registered colour computes to rgb(),
+   * the tokens hour.js drives, the second and third thinned with the base by --amb-lit as the sheet
+   * thins them (Ambient 0.8.0), and the .sky's own opacity. A registered colour computes to rgb(),
    * color(srgb ...) for a mix in sRGB, or oklab(...) for a mix in OKLab; each is turned into
    * [r, g, b] here, so the renderer never reads a page. Anything unread gives null, and the card
    * takes the mood the page is written in. */
@@ -990,6 +991,8 @@
       var base = colourOf(cs.getPropertyValue("--amb-base"));
       var mesh = ["--amb-mesh-1", "--amb-mesh-2", "--amb-mesh-3"].map(function (n) { return colourOf(cs.getPropertyValue(n)); });
       if (!base || mesh.some(function (c) { return !c; })) return null;
+      var lit = parseFloat(cs.getPropertyValue("--amb-lit")) / 100;
+      if (isFinite(lit)) mesh = mesh.map(function (c, i) { return i ? c.map(function (v, k) { return Math.round(base[k] + (v - base[k]) * lit); }) : c; });
       var el = document.querySelector(".sky"), op = el ? parseFloat(getComputedStyle(el).opacity) : NaN;
       return { base: base, mesh: mesh, opacity: isFinite(op) ? op : 0.6 };
     } catch (e) { return null; }
