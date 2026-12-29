@@ -246,7 +246,7 @@ const SAFE = QRArt.DEFAULTS.safePhysicalPx;
    * Dusk, minute 38), as Chromium paints the tokens; the sky's colours at nine places are what
    * Chromium painted for `.sky` at those fractions of its box on a 384 by 740 phone that minute. */
   const c = codes[0];
-  const sky = { base: [57, 36, 56], mesh: [[124, 71, 170], [168, 98, 94], [176, 64, 176]], opacity: 0.6 };
+  const sky = { base: [57, 36, 56], mesh: [[124, 71, 170], [135, 79, 82], [141, 56, 140]], opacity: 0.6 };
   const cv = createCanvas(8, 8);
   const meta = QRArt.drawCard(cv, c.payload, { brand: c.brand, label: c.name, seed: c.key, sky });
   const g = cv.getContext("2d");
@@ -257,9 +257,9 @@ const SAFE = QRArt.DEFAULTS.safePhysicalPx;
 
   const coin = 1200 - 2 * Math.round(1200 * 0.085), coinTop = 1800 - 156 - coin, skyH = Math.round((coinTop + coin / 2) * 0.85);
   const painted = [   // [x, y] as fractions of the .sky box, then Chromium's paint of the page
-    [0.05, 0.3, [86, 51, 106]], [0.5, 0.3, [92, 46, 96]], [0.95, 0.3, [99, 59, 70]],
-    [0.05, 0.45, [96, 56, 124]], [0.5, 0.45, [107, 49, 110]], [0.95, 0.45, [87, 49, 71]],
-    [0.05, 0.6, [87, 51, 109]], [0.5, 0.6, [91, 46, 95]], [0.95, 0.6, [64, 38, 61]]];
+    [0.05, 0.3, [90, 51, 107]], [0.5, 0.3, [101, 52, 90]], [0.95, 0.3, [93, 54, 72]],
+    [0.05, 0.45, [94, 52, 113]], [0.5, 0.45, [97, 49, 89]], [0.95, 0.45, [86, 50, 72]],
+    [0.05, 0.6, [79, 47, 91]], [0.5, 0.6, [79, 43, 78]], [0.95, 0.6, [73, 43, 65]]];
   const skyOff = painted.map(([fx, fy, want]) => off(px(fx * 1200, fy * skyH), want));
   ok("the card's sky is the page's: at nine places it is the colour Chromium paints there, within 3 a channel",
     skyOff.every((d) => d <= 3), "off by " + skyOff.join(", "));
@@ -1319,7 +1319,7 @@ section("2. The bundle carries the codes and nothing else");
   const skyRule = (/\.sky\{([^}]*)\}/.exec(cssCode) || [])[1] || "";
   ok("the light is Ambient's mesh for every account, never re-tuned from the brand",
     !/function tune\(/.test(appJs) && !/setProperty\("--s[123]"/.test(appJs) && !/\.sky\.on\{/.test(cssCode) &&
-    ["--amb-mesh-1", "--amb-mesh-2", "--amb-mesh-3", "--amb-base"].every((t) => skyRule.includes("var(" + t + ")")) &&
+    ["--amb-mesh-1", "--amb-lit-2", "--amb-lit-3", "--amb-base"].every((t) => skyRule.includes("var(" + t + ")")) &&
     !/#[0-9a-f]{3,8}\b|rgba?\(/i.test(skyRule));
   ok("nothing transitions background-color on a full-screen element",
     !/\.sky[^{]*\{[^}]*transition:[^;}]*background-color/.test(cssCode));
@@ -2745,8 +2745,8 @@ async function runApp(opts) {
    * the sky moves, and the card is drawn again; the same minute takes the card kept. */
   {
     const at1938 = { "--amb-base": " color(srgb 0.225229 0.14183 0.218693)", "--amb-mesh-1": " oklab(0.507775 0.0925525 -0.125647)",
-      "--amb-mesh-2": " oklab(0.573476 0.083286 0.0370684)", "--amb-mesh-3": " oklab(0.569803 0.165584 -0.104189)" };
-    const want = { base: [57, 36, 56], mesh: [[124, 71, 170], [168, 98, 94], [176, 64, 176]], opacity: 0.6 };
+      "--amb-mesh-2": " oklab(0.573476 0.083286 0.0370684)", "--amb-mesh-3": " oklab(0.569803 0.165584 -0.104189)", "--amb-lit": " 69.9326%" };
+    const want = { base: [57, 36, 56], mesh: [[124, 71, 170], [135, 79, 83], [140, 56, 140]], opacity: 0.6 };   // the thinned two within 1 of Chromium's: each stop is read whole, then thinned
     const app = await runApp({ remembered: true, style: Object.assign({}, at1938) });
     const held = app.document.getElementById("coinbtn");
     const press = async () => { held.on.pointerdown({ clientX: 0, clientY: 0 }); await app.advance(500); held.on.pointerup(); held.on.click({ preventDefault() {} }); };
@@ -2772,7 +2772,7 @@ async function runApp(opts) {
     app.turnMinute();
     ok("a minute of a turn draws nothing in the gesture's way: the redraw waits for idle time", app.calls.cards.length === kept);
     await app.drain();
-    const later = { base: [49, 38, 73], mesh: [[202, 87, 71], [168, 98, 94], [176, 64, 176]], opacity: 0.6 };
+    const later = { base: [49, 38, 73], mesh: [[202, 87, 71], [132, 80, 88], [138, 56, 145]], opacity: 0.6 };
     ok("once the sky moves, the open code's card is drawn again on the new sky in idle time",
       app.calls.cards.length === kept + 1 && JSON.stringify(app.calls.cards.slice(-1)[0]) === JSON.stringify(later),
       "drawn " + (app.calls.cards.length - kept) + ", " + JSON.stringify(app.calls.cards.slice(-1)[0]));
@@ -2846,14 +2846,14 @@ async function runApp(opts) {
 /* Counter Batch C (20 Oct 2026, his item 20): section and field labels at 600, as salt-ds 1.9.0 raised its eyebrow and label */
 {
   const css = read(path.join(PUB, "app.css")).replace(/\/\*[\s\S]*?\*\//g, "");
-  const weight = (sel) => { const m = new RegExp("(^|\\})\\s*" + sel.replace(".", "\\.") + "\\s*\\{([^}]*)\\}").exec(css); const f = m && /font-weight:\s*(\d+)/.exec(m[2]); return f ? +f[1] : 0; };
+  const weight = (sel) => { const m = new RegExp("(^|\\})\\s*" + sel.replace(".", "\\.") + "\\s*\\{([^}]*)\\}").exec(css); const f = m && /font-weight:\s*([^;]+)/.exec(m[2]); return f ? f[1].trim() : ""; };
   /* Re-aimed 21 Dec 2026 (his pick "Build this look"): the list's title is no eyebrow now. It is
-   * the screen's large title at 700, in sentence case; the plate's labels stay eyebrows at 600. */
-  ok("the plate's labels weigh 600 and the list's title 700", weight(".atitle") === 700 && weight(".plabel") === 600, weight(".atitle") + " and " + weight(".plabel"));
+   * the screen's large title, light since Ambient 0.8.0 (his word of 29 Dec 2026), in sentence case; the plate's labels stay eyebrows at 600. */
+  ok("the plate's labels weigh 600 and the list's title is Ambient's poster weight", weight(".atitle") === "var(--amb-weight-poster)" && weight(".plabel") === "600", weight(".atitle") + " and " + weight(".plabel"));
   const rule = (sel) => { const m = new RegExp("(^|\\})\\s*" + sel.replace(/[.\[\]()~:"=]/g, "\\$&") + "\\s*\\{([^}]*)\\}").exec(css); return m ? m[2] : ""; };
   /* THE PHONE LOOK (21 Dec 2026): a large title at the start, the accounts as rows on one card,
    * and plain sentences, never caps, for the title and the status line. */
-  ok("the list's title is Ambient's large size, in sentence case", /font-size:var\(--amb-text-large\)/.test(rule(".atitle")) && !/text-transform|letter-spacing/.test(rule(".atitle")), rule(".atitle"));
+  ok("the list's title is the size of Ambient's lead title, in sentence case", /font-size:2\.75rem;/.test(rule(".atitle")) && !/text-transform/.test(rule(".atitle")), rule(".atitle"));
   ok("the status line is a plain sentence, never caps", rule(".say") !== "" && !/text-transform|letter-spacing/.test(rule(".say")), rule(".say"));
   ok("the rows stand together: no gap between them", /gap:0;/.test(rule(".grid")) && /display:flex;flex-direction:column/.test(rule(".grid")) && /flex:0 0 72px/.test(rule(".tile")), rule(".grid") + rule(".tile"));
   ok("a row has no edge or corners of its own, only a hairline over it", /border:0;/.test(rule(".tile")) && /border-top:1px solid var\(--amb-line\)/.test(rule(".tile")) && /border-radius:0;/.test(rule(".tile")) && /background-color:var\(--amb-surface\)/.test(rule(".tile")), rule(".tile"));
@@ -2945,7 +2945,7 @@ async function runApp(opts) {
    * Flare light's .04 sits near the .05 allowed: a wider gap fails here first. This app never draws that
    * glass (no tab bar, save bar or record foot; its own sheet reads the solid capsule), so what it
    * shows at rest is the mood's own, as it was under mood.js. */
-  const registered = [...cssM.matchAll(/@property (--amb-[a-z0-9-]+)/g)].map((m) => m[1]);
+  const registered = [...cssM.matchAll(/@property (--amb-[a-z0-9-]+)\s*\{\s*syntax:\s*"<color>"/g)].map((m) => m[1]);
   const block = (sel) => { const i = cssM.indexOf(sel); if (i < 0) return ""; const a = cssM.indexOf("{", i), b = cssM.indexOf("}", a); return cssM.slice(a + 1, b); };
   const decls = (body) => Object.fromEntries([...body.matchAll(/(--amb-[ld]-[a-z0-9-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
   const atRest = (v) => { let p; do { p = v; v = v.replace(/color-mix\(in [a-z]+, #[0-9a-f]{3,8}, (#[0-9a-f]{3,8}) var\(--amb-turn(?:-a|-b|-half)?, 0%\)\)/gi, "$1"); } while (v !== p); return v; };
@@ -2962,7 +2962,7 @@ async function runApp(opts) {
     const rest = decls(block(':root[data-amb-now="' + mood + '"][data-amb-hour]:not([data-mood="slate"])'));
     const own = decls((new RegExp("(?:^|\\})\\s*(?::root,\\s*)?\\[data-mood=\"" + mood + "\"\\]\\s*\\{([^}]*)\\}").exec(cssM) || [])[1] || "");
     const keys = Object.keys(rest);
-    if (keys.length < 40 || !registered.every((p) => ("--amb-d-" + p.slice(6)) in rest)) off.push(mood + ": rest block missing or short (" + keys.length + ")");
+    if (keys.length < 40 || registered.length < 11 || !registered.every((p) => ("--amb-d-" + p.slice(6)) in rest)) off.push(mood + ": rest block missing or short (" + keys.length + ")");
     for (const k of keys) {
       seen++;
       const h = rgba(atRest(rest[k])), o = k in own ? rgba(own[k]) : null;
