@@ -816,9 +816,8 @@ it is asserted offline by the suite and by that curl afterwards.
   against the master, through `serve.py`. That decision is what removes the entire write-guard
   surface: there is no key to leak, no revision race and nothing to authenticate.
 - **No Cloudflare Access.** The site is public by decision, because a DuitNow code can only
-  receive money. `X-Robots-Tag: noindex` still keeps it out of search. This repo stays private
-  regardless: GitHub is scraped and archived, and "reachable at a URL" and "indexed for ever"
-  are not the same exposure.
+  receive money. `X-Robots-Tag: noindex` still keeps it out of search. The repo was kept private
+  then, since GitHub is scraped and archived; it is public by his word of 29 Dec 2026.
 - **No `_headers` file.** See above.
 - **jsQR is not shipped.** It is 130 KB and the decode proof happens at build and test time. The
   runtime safety net is the plain-code fallback, which is a tap away and automatic below the

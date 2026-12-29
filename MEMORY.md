@@ -14,8 +14,10 @@ each value copies on a tap. One edit surface, `/admin/`, behind Cloudflare Acces
 accounts show and their order.
 
 ## Visibility
-The repository is private since 27 Dec 2026 (he switched it that day). It was public from 14 Oct 2026, so CI ran on free Actions minutes, and what it held
-in that time, `data/accounts.json` included, may have been copied. A private repository's CI draws on the account's monthly minutes. Before it went public
+The repository goes public again on his word of 29 Dec 2026, "Exactly as it is", for free Actions minutes; he makes the switch. It was public from
+14 Oct 2026 and private from 27 Dec 2026. All it holds, `data/accounts.json` and the history included, may be copied for good. So no key, password
+or detail of anybody else is ever written in it, it carries no copy of his standing rules, and another person's pull request is read on GitHub and never
+checked out, built or run in a session that holds the Cloudflare credential. Before it first went public
 every account was set under maintenance in KV `state` (14 of 14, read back live); the accounts stay suspended until he lifts them in `/admin/`.
 
 ## Accounts
