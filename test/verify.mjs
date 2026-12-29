@@ -2853,7 +2853,7 @@ async function runApp(opts) {
   const rule = (sel) => { const m = new RegExp("(^|\\})\\s*" + sel.replace(/[.\[\]()~:"=]/g, "\\$&") + "\\s*\\{([^}]*)\\}").exec(css); return m ? m[2] : ""; };
   /* THE PHONE LOOK (21 Dec 2026): a large title at the start, the accounts as rows on one card,
    * and plain sentences, never caps, for the title and the status line. */
-  ok("the list's title is the size of Ambient's lead title, in sentence case", /font-size:2\.75rem;/.test(rule(".atitle")) && !/text-transform/.test(rule(".atitle")), rule(".atitle"));
+  ok("the list's title is the size of Ambient's lead title, in sentence case", /font-size:clamp\(34px, 18vw, 2\.75rem\);/.test(rule(".atitle")) && !/text-transform/.test(rule(".atitle")), rule(".atitle"));
   ok("the status line is a plain sentence, never caps", rule(".say") !== "" && !/text-transform|letter-spacing/.test(rule(".say")), rule(".say"));
   ok("the rows stand together: no gap between them", /gap:0;/.test(rule(".grid")) && /display:flex;flex-direction:column/.test(rule(".grid")) && /flex:0 0 72px/.test(rule(".tile")), rule(".grid") + rule(".tile"));
   ok("a row has no edge or corners of its own, only a hairline over it", /border:0;/.test(rule(".tile")) && /border-top:1px solid var\(--amb-line\)/.test(rule(".tile")) && /border-radius:0;/.test(rule(".tile")) && /background-color:var\(--amb-surface\)/.test(rule(".tile")), rule(".tile"));
