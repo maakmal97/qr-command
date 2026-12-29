@@ -105,7 +105,8 @@ Precedence: his instruction now, then the nearest file, then the newer rule.
   calendar events, attendees shown; anything public (public links); new
   projects, scheduled tasks or repos; installing software; touching a master workbook;
   sending his data to any service other than Anthropic, Google, GitHub (private repos) and
-  Cloudflare. Every repository is private.
+  Cloudflare. Every repository is private, except `salt-command` and `ambient-ds`, public since
+  29 Dec 2026 for free Actions minutes (his word that day).
 - **His standing yes, in every repository and every session** (24 and 27 Dec 2026): finish, push a
   branch, open a pull request, merge it once that repository's checks are green on its last commit,
   deploy where the project deploys, and say what is live. It does not cover red or skipped checks,
